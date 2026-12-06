@@ -500,6 +500,11 @@
                     </div>
                 </div>
 
+                <!-- Banner promosi: otomatis tersembunyi jika admin belum mengunggah gambar -->
+                <div id="customerPromoBanner" class="hidden rounded-2xl overflow-hidden border border-slate-200 shadow-md">
+                    <img id="customerPromoBannerImage" src="" alt="Banner Promosi Skawan Playstation" class="block w-full max-h-64 object-cover">
+                </div>
+
                 <!-- INDIKATOR STATUS BOOKING PELANGGAN (Berubah Hijau saat di-ACC Kasir/Admin) -->
                 <div id="customerBookingIndicatorBox" class="hidden">
                     <!-- Diisi dinamis oleh renderCustomerBookingStatus() -->
@@ -533,6 +538,11 @@
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap">
+                    <label class="px-3 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
+                        <span>🖼️ Upload Banner</span>
+                        <input id="promoBannerFileInput" type="file" accept="image/*" class="hidden" onchange="handlePromoBannerSelected(event)">
+                    </label>
+                    <button id="deletePromoBannerBtn" onclick="deletePromoBanner()" class="hidden px-3 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white text-xs font-bold">Hapus Banner</button>
                     <button onclick="openQrUploadModal()"
                         class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
@@ -947,13 +957,13 @@
 
                 <div class="grid grid-cols-2 gap-3">
                     <div>
-                        <label class="block text-xs font-bold text-slate-700 mb-1">Durasi (Jam)</label>
-                        <input type="number" id="offlineBookDurationInput" min="1" max="24" value="2" required
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Durasi (Jam) — opsional</label>
+                        <input type="number" id="offlineBookDurationInput" min="0" max="24" value="" placeholder="Kosongkan jika lupa"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Nominal Uang (Rp)</label>
-                        <input type="number" id="offlineBookPriceInput" min="0" step="500" required placeholder="Contoh: 20000"
+                        <input type="number" id="offlineBookPriceInput" min="0" step="500" placeholder="Otomatis / isi manual"
                             class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-mono font-bold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                     </div>
                 </div>
@@ -1205,7 +1215,7 @@
                         <span class="block text-[11px] font-semibold text-brand-700">Estimasi Biaya Sewa</span>
                         <span class="block text-[11px] text-slate-500">Tarif: <strong id="modalHourlyRateText">Rp 0 / jam</strong></span>
                     </div>
-                    <span id="modalCalculatedPrice" class="font-mono text-lg font-extrabold text-navy-900">Rp 0</span>
+                    <input id="modalCalculatedPrice" type="number" min="0" step="500" class="w-32 text-right font-mono text-lg font-extrabold text-navy-900 bg-white border border-brand-200 rounded-lg px-2 py-1" value="0" aria-label="Nominal sewa, bisa diedit manual">
                 </div>
 
                 <div class="flex items-center gap-2.5 pt-1">
@@ -1246,6 +1256,21 @@
             </div>
 
             <div class="p-6 overflow-y-auto space-y-6">
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <div><h4 class="text-sm font-extrabold text-emerald-900">Input Rekap Manual</h4><p class="text-[11px] text-emerald-700">Catat transaksi meski durasi tidak sempat diatur</p></div>
+                        <span class="text-xl">🧾</span>
+                    </div>
+                    <form onsubmit="submitManualRecap(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                        <input id="manualRecapCustomer" type="text" placeholder="Nama pelanggan (opsional)" class="px-3 py-2 rounded-xl border border-emerald-200 text-xs">
+                        <select id="manualRecapUnit" class="px-3 py-2 rounded-xl border border-emerald-200 text-xs"></select>
+                        <input id="manualRecapTime" type="time" class="px-3 py-2 rounded-xl border border-emerald-200 text-xs">
+                        <input id="manualRecapDuration" type="number" min="0" step="1" placeholder="Durasi menit (opsional)" class="px-3 py-2 rounded-xl border border-emerald-200 text-xs">
+                        <input id="manualRecapAmount" type="number" min="0" step="500" required placeholder="Nominal Rp" class="px-3 py-2 rounded-xl border border-emerald-200 text-xs sm:col-span-2">
+                        <button type="submit" class="sm:col-span-2 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">Simpan ke Rekap</button>
+                    </form>
+                </div>
+
                 <div id="recapDailyFilterBox" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
                     <div class="flex flex-wrap items-center justify-between gap-2">
                         <span class="text-xs font-bold text-navy-900 flex items-center gap-1.5">
@@ -1620,6 +1645,7 @@
                     { id: 'kasir-1', name: 'Kasir 1', password: 'kasir123' }
                 ],
                 qrImageBase64: '',
+                promoBannerBase64: '',
                 deleteAccessCode: generateRandomCode(6)
             };
         })();
@@ -1706,6 +1732,7 @@
             systemSettings.deleteAccessCode = generateRandomCode(6);
             saveSystemSettingsToCloud();
             updateAdminCodeDisplay();
+            renderPromoBanner();
             if (notify) {
                 showToast('Kode Diperbarui', `Kode akses baru: ${systemSettings.deleteAccessCode}`, 'info');
             }
@@ -1903,11 +1930,13 @@
                         adminPassword: val.adminPassword || 'admin123',
                         cashiers: Array.isArray(val.cashiers) ? val.cashiers.filter(Boolean) : (val.cashiers ? Object.values(val.cashiers) : [{ id: 'kasir-1', name: 'Kasir 1', password: 'kasir123' }]),
                         qrImageBase64: val.qrImageBase64 || '',
+                        promoBannerBase64: val.promoBannerBase64 || '',
                         deleteAccessCode: val.deleteAccessCode || generateRandomCode(6)
                     };
                     localStorage.setItem(STORAGE_SYSTEM_SETTINGS_KEY, JSON.stringify(systemSettings));
                     applyRoleUI();
                     updateAdminCodeDisplay();
+                    renderPromoBanner();
                     isApplyingRemoteUpdate = false;
                 } else {
                     firebaseDb.ref('skawan_ps/settings').set(systemSettings);
@@ -2180,6 +2209,7 @@
                 renderCustomerBookingStatus();
                 setViewMode('iso', false);
             }
+            renderPromoBanner();
         }
 
         // =========================================================
@@ -2634,14 +2664,14 @@
                 return;
             }
 
-            const totalSec = (Number(b.durationHours) || 1) * 3600;
+            const totalSec = Math.max(0, Number(b.durationHours) || 0) * 3600;
             const now = Date.now();
             unit.totalDurationSec = totalSec;
             unit.remainingSec = totalSec;
             unit.price = Number(b.totalPrice) || calculateRoundedRentalPrice(unit.hourlyRate ?? unit.price, totalSec);
-            unit.status = 'running';
+            unit.status = totalSec > 0 ? 'running' : 'paused';
             unit.startedAt = now;
-            unit.endTime = now + (totalSec * 1000);
+            unit.endTime = totalSec > 0 ? now + (totalSec * 1000) : null;
             unit.warned5Min = false;
             unit.warned2Min = false;
             unit.warned1Min = false;
@@ -2667,6 +2697,7 @@
                 `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
             document.getElementById('offlineBookNameInput').value = '';
             document.getElementById('offlineBookPriceInput').value = '';
+            document.getElementById('offlineBookDurationInput').value = '';
 
             const modal = document.getElementById('offlineBookingModal');
             modal.classList.remove('hidden');
@@ -2684,9 +2715,11 @@
             const name = document.getElementById('offlineBookNameInput').value.trim();
             const unitId = document.getElementById('offlineBookUnitSelect').value;
             const startTime = document.getElementById('offlineBookTimeInput').value;
-            const durationHours = Number(document.getElementById('offlineBookDurationInput').value) || 1;
-            const nominal = Number(document.getElementById('offlineBookPriceInput').value) || 0;
+            const durationInput = document.getElementById('offlineBookDurationInput').value;
+            const durationHours = durationInput === '' ? 0 : Math.max(0, Number(durationInput) || 0);
             const unit = units.find(u => u.id === unitId);
+            const nominalInput = document.getElementById('offlineBookPriceInput').value;
+            const nominal = nominalInput !== '' ? Math.max(0, Number(nominalInput) || 0) : (unit && durationHours > 0 ? calculateRoundedRentalPrice(unit.hourlyRate ?? unit.price, durationHours * 3600) : 0);
 
             const offlineBook = {
                 id: 'book-off-' + Date.now(),
@@ -2714,6 +2747,90 @@
         // =========================================================
         // FITUR KHUSUS ADMIN: KELOLA KASIR, PROFIL ADMIN & UPLOAD QR
         // =========================================================
+        // =========================================================
+        // BANNER PROMOSI (KHUSUS ADMIN) + INPUT REKAP MANUAL
+        // =========================================================
+        function renderPromoBanner() {
+            const wrap = document.getElementById('customerPromoBanner');
+            const img = document.getElementById('customerPromoBannerImage');
+            const del = document.getElementById('deletePromoBannerBtn');
+            const src = systemSettings.promoBannerBase64 || '';
+            if (wrap && img) {
+                if (src) { img.src = src; wrap.classList.remove('hidden'); }
+                else { img.removeAttribute('src'); wrap.classList.add('hidden'); }
+            }
+            if (del) del.classList.toggle('hidden', !src || !isAdminRole());
+        }
+
+        function handlePromoBannerSelected(event) {
+            if (!isAdminRole()) { showToast('Akses Ditolak', 'Hanya admin yang dapat mengunggah banner.', 'danger'); return; }
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) { showToast('File Tidak Valid', 'Pilih file gambar.', 'warning'); return; }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const image = new Image();
+                image.onload = () => {
+                    const maxWidth = 1400;
+                    const scale = Math.min(1, maxWidth / image.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.round(image.width * scale);
+                    canvas.height = Math.round(image.height * scale);
+                    canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height);
+                    systemSettings.promoBannerBase64 = canvas.toDataURL('image/jpeg', 0.78);
+                    saveSystemSettingsToCloud();
+                    renderPromoBanner();
+                    showToast('Banner Tersimpan', 'Banner promosi berhasil diperbarui.', 'info');
+                    event.target.value = '';
+                };
+                image.onerror = () => showToast('Gagal Membaca Gambar', 'Coba gunakan gambar lain.', 'danger');
+                image.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function deletePromoBanner() {
+            if (!isAdminRole()) return;
+            if (!systemSettings.promoBannerBase64) return;
+            if (!confirm('Hapus banner promosi yang sedang tampil?')) return;
+            systemSettings.promoBannerBase64 = '';
+            saveSystemSettingsToCloud();
+            renderPromoBanner();
+            showToast('Banner Dihapus', 'Banner promosi sudah dihapus.', 'info');
+        }
+
+        function submitManualRecap(event) {
+            event.preventDefault();
+            if (!isStaffRole()) return;
+            const amount = Number(document.getElementById('manualRecapAmount').value);
+            if (!Number.isFinite(amount) || amount < 0) return;
+            const unitId = document.getElementById('manualRecapUnit').value;
+            const unit = units.find(u => u.id === unitId);
+            const durationMinutes = Math.max(0, Number(document.getElementById('manualRecapDuration').value) || 0);
+            const time = document.getElementById('manualRecapTime').value || formatClockTime(Date.now());
+            const customer = document.getElementById('manualRecapCustomer').value.trim();
+            const tx = {
+                id: 'tx-manual-' + Date.now(),
+                unitName: unit ? unit.name : 'Rekap Manual',
+                unitType: [unit ? unit.type : '', customer].filter(Boolean).join(' • ') || 'Input Manual',
+                durationSeconds: durationMinutes * 60,
+                remainingSeconds: 0,
+                price: amount,
+                finishedAt: durationMinutes ? formatTimeHMS(durationMinutes * 60) : 'Durasi tidak dicatat',
+                startedAtTime: time,
+                manualEntry: true
+            };
+            if (!recapLogs[selectedDate]) recapLogs[selectedDate] = [];
+            recapLogs[selectedDate].unshift(tx);
+            localStorage.setItem(STORAGE_RECAP_KEY, JSON.stringify(recapLogs));
+            pushRecapToFirebase(selectedDate, tx);
+            document.getElementById('manualRecapCustomer').value = '';
+            document.getElementById('manualRecapDuration').value = '';
+            document.getElementById('manualRecapAmount').value = '';
+            renderRecapModalContent();
+            showToast('Rekap Manual Tersimpan', `${formatRupiah(amount)} berhasil ditambahkan ke rekap.`, 'info');
+        }
+
         function openManageCashiersModal() {
             resetCashierForm();
             renderCashiersList();
@@ -3168,7 +3285,7 @@
             const now = Date.now();
             unit.totalDurationSec = durSec;
             unit.remainingSec = durSec;
-            if (!unit.isResumedSavedTime) {
+            if (!unit.isResumedSavedTime && !unit.manualNominal) {
                 unit.price = calculateRoundedRentalPrice(unit.hourlyRate ?? unit.price, durSec);
             }
             unit.status = 'running';
@@ -3222,6 +3339,7 @@
             unit.endTime = null;
             unit.startedAt = null;
             unit.isResumedSavedTime = false;
+            unit.manualNominal = false;
             unit.savedPlayerName = '';
             unit.price = Number(unit.hourlyRate) || unit.price;
 
@@ -3247,6 +3365,7 @@
             unit.warned1Min = false;
             unit.recorded = false;
             unit.isResumedSavedTime = false;
+            unit.manualNominal = false;
             unit.savedPlayerName = '';
             unit.price = Number(unit.hourlyRate) || unit.price;
 
@@ -3317,7 +3436,7 @@
             const s = Math.max(0, Number(document.getElementById('inputSeconds').value) || 0);
             const totalSec = (h * 3600) + (m * 60) + s;
             const price = calculateRoundedRentalPrice(unit.hourlyRate ?? unit.price, totalSec);
-            document.getElementById('modalCalculatedPrice').textContent = formatRupiah(price);
+            document.getElementById('modalCalculatedPrice').value = price;
         }
 
         function saveTimerDuration(e) {
@@ -3333,7 +3452,9 @@
             if (addSec <= 0) return;
 
             const hourlyRate = unit.hourlyRate ?? unit.price ?? 0;
-            const addedPrice = calculateRoundedRentalPrice(hourlyRate, addSec);
+            const autoPrice = calculateRoundedRentalPrice(hourlyRate, addSec);
+            const manualPrice = document.getElementById('modalCalculatedPrice').value;
+            const addedPrice = manualPrice !== '' && Number.isFinite(Number(manualPrice)) ? Math.max(0, Number(manualPrice)) : autoPrice;
             const now = Date.now();
 
             if (unit.status === 'running') {
@@ -3341,6 +3462,7 @@
                 unit.totalDurationSec = (Number(unit.totalDurationSec) || 0) + addSec;
                 unit.remainingSec = currentRem + addSec;
                 unit.price = (unit.isResumedSavedTime ? 0 : (Number(unit.price) || 0)) + addedPrice;
+                unit.manualNominal = true;
                 unit.isResumedSavedTime = false;
                 unit.endTime = now + (unit.remainingSec * 1000);
                 unit.warned5Min = false;
@@ -3351,12 +3473,14 @@
                 unit.totalDurationSec = (Number(unit.totalDurationSec) || 0) + addSec;
                 unit.remainingSec = (Number(unit.remainingSec) || 0) + addSec;
                 unit.price = (unit.isResumedSavedTime ? 0 : (Number(unit.price) || 0)) + addedPrice;
+                unit.manualNominal = true;
                 unit.isResumedSavedTime = false;
                 setUnitChoreography(unit.id, 'love', 2400);
             } else if (unit.status === 'finished') {
                 unit.totalDurationSec = addSec;
                 unit.remainingSec = addSec;
                 unit.price = addedPrice;
+                unit.manualNominal = true;
                 unit.isResumedSavedTime = false;
                 unit.status = 'running';
                 unit.startedAt = now;
@@ -3367,6 +3491,7 @@
                 unit.totalDurationSec = addSec;
                 unit.remainingSec = addSec;
                 unit.price = addedPrice;
+                unit.manualNominal = true;
                 unit.isResumedSavedTime = false;
             }
 
@@ -3530,6 +3655,10 @@
             const monthInput = document.getElementById('recapMonthInput');
             if (monthInput) monthInput.value = selectedRecapMonth;
             setRecapPeriodMode('daily');
+            const manualUnit = document.getElementById('manualRecapUnit');
+            if (manualUnit) manualUnit.innerHTML = '<option value="">Pilih unit (opsional)</option>' + units.map(u => `<option value="${escapeHtml(u.id)}">${escapeHtml(u.name)}</option>`).join('');
+            const manualTime = document.getElementById('manualRecapTime');
+            if (manualTime && !manualTime.value) manualTime.value = formatClockTime(Date.now());
             const modal = document.getElementById('recapModal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
@@ -4293,7 +4422,8 @@
             updateCustomerCrowdStatus();
             renderUnits(true);
             updateNotifButtonUI();
-            initFirebaseConnection();
+            renderPromoBanner();
+        initFirebaseConnection();
 
             setInterval(tickTimers, 1000);
             setInterval(triggerRandomArenaBanter, 10000);
