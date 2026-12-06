@@ -1,0 +1,3301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#0B1736">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <title>Skawan Playstation — Rental Management Dashboard</title>
+
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        mono: ['"JetBrains Mono"', 'monospace'],
+                    },
+                    colors: {
+                        navy: {
+                            800: '#162756',
+                            900: '#0B1736',
+                            950: '#070F24',
+                        },
+                        brand: {
+                            50: '#EFF6FF',
+                            100: '#DBEAFE',
+                            500: '#3B82F6',
+                            600: '#2563EB',
+                            700: '#1D4ED8',
+                        }
+                    },
+                    boxShadow: {
+                        'bento': '0 10px 30px -5px rgba(11, 23, 54, 0.06), 0 4px 12px -2px rgba(11, 23, 54, 0.03)',
+                        'bento-lg': '0 20px 40px -10px rgba(11, 23, 54, 0.12)',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <!-- Firebase SDK (Compat v10 untuk kemudahan integrasi single-file) -->
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+    <style>
+        body {
+            background-color: #EEF2F9;
+            background-image:
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.08) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(11, 23, 54, 0.06) 0px, transparent 50%);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        input[type="number"]::-webkit-inner-spin-button,
+        input[type="number"]::-webkit-outer-spin-button {
+            opacity: 1;
+        }
+
+        @keyframes pulse-border {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.35); }
+            50% { box-shadow: 0 0 0 8px rgba(220, 38, 38, 0); }
+        }
+        .animate-urgent {
+            animation: pulse-border 1.8s infinite;
+        }
+
+        /* =========================================================
+           2.5D ISOMETRIC GAMING LOUNGE ARENA & CHOREOGRAPHY STYLES
+           ========================================================= */
+        .iso-arena-bg {
+            background-color: #091229;
+            background-image:
+                radial-gradient(circle at 50% 0%, rgba(37, 99, 235, 0.25) 0%, transparent 65%),
+                linear-gradient(rgba(59, 130, 246, 0.08) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(59, 130, 246, 0.08) 1px, transparent 1px);
+            background-size: 100% 100%, 28px 28px, 28px 28px;
+        }
+
+        @keyframes gamer-bob {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            25% { transform: translateY(-2.5px) rotate(-1.5deg); }
+            75% { transform: translateY(-1.5px) rotate(1.5deg); }
+        }
+        .char-playing {
+            animation: gamer-bob 1.2s ease-in-out infinite;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+
+        @keyframes tv-flicker {
+            0%, 100% { opacity: 0.92; }
+            50% { opacity: 1; filter: drop-shadow(0 0 8px rgba(56, 189, 248, 0.85)); }
+        }
+        .tv-screen-active {
+            animation: tv-flicker 1.6s ease-in-out infinite;
+        }
+
+        @keyframes bubble-pop {
+            0% { opacity: 0; transform: translate(-50%, 6px) scale(0.85); }
+            15% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+            85% { opacity: 1; transform: translate(-50%, 0px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -6px) scale(0.95); }
+        }
+        .speech-bubble-anim {
+            animation: bubble-pop 4.5s ease-in-out forwards;
+        }
+
+        @keyframes operator-enter {
+            0% { opacity: 0; visibility: hidden; transform: translate(-24px, 12px); }
+            1% { opacity: 0; visibility: visible; transform: translate(-24px, 12px); }
+            28% { opacity: 1; visibility: visible; transform: translate(-2px, 1px); }
+            72% { opacity: 1; visibility: visible; transform: translate(0px, 0px); }
+            99% { opacity: 0; visibility: visible; transform: translate(-16px, -8px); }
+            100% { opacity: 0; visibility: hidden; transform: translate(-16px, -8px); }
+        }
+        .anim-operator-enter {
+            opacity: 0;
+            visibility: hidden;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: operator-enter 1.3s ease-in-out 0s 1 forwards;
+        }
+
+        @keyframes tv-turn-on {
+            0% { opacity: 0; visibility: hidden; transform: scaleY(0.05); }
+            1% { opacity: 0; visibility: visible; transform: scaleY(0.05); }
+            45% { opacity: 1; visibility: visible; transform: scaleY(1.04); filter: drop-shadow(0 0 10px rgba(56, 189, 248, 0.95)); }
+            100% { opacity: 1; visibility: visible; transform: scaleY(1); }
+        }
+        .anim-tv-turn-on {
+            opacity: 0;
+            visibility: hidden;
+            transform-box: fill-box;
+            transform-origin: center center;
+            animation: tv-turn-on 0.8s cubic-bezier(0.22, 1, 0.36, 1) 1.35s 1 forwards;
+        }
+
+        @keyframes customer-enter-sit {
+            0% { opacity: 0; visibility: hidden; transform: translate(30px, 16px); }
+            1% { opacity: 0; visibility: visible; transform: translate(30px, 16px); }
+            65% { opacity: 1; visibility: visible; transform: translate(4px, 2px); }
+            100% { opacity: 1; visibility: visible; transform: translate(0px, 0px); }
+        }
+        .anim-customer-enter {
+            opacity: 0;
+            visibility: hidden;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: customer-enter-sit 1.3s cubic-bezier(0.22, 1, 0.36, 1) 2.2s 1 forwards;
+        }
+
+        @keyframes customer-stand-leave {
+            0% { opacity: 1; transform: translate(0px, 0px); }
+            30% { opacity: 1; transform: translate(2px, -7px); }
+            100% { opacity: 0; transform: translate(34px, 18px); }
+        }
+        .anim-customer-leave {
+            transform-box: fill-box;
+            transform-origin: center bottom;
+            animation: customer-stand-leave 1.3s ease-in 1 forwards;
+        }
+
+        @keyframes gamer-vibrate {
+            0%, 100% { transform: translate(0px, 0px) rotate(0deg); }
+            20% { transform: translate(-2.5px, -1px) rotate(-2deg); }
+            40% { transform: translate(2.5px, 1px) rotate(2deg); }
+            60% { transform: translate(-2.5px, 1px) rotate(-1.5deg); }
+            80% { transform: translate(2px, -1px) rotate(1.5deg); }
+        }
+        .char-vibrate {
+            animation: gamer-vibrate 0.22s infinite linear;
+            transform-box: fill-box;
+            transform-origin: center bottom;
+        }
+
+        @keyframes love-float-up {
+            0% { opacity: 0; transform: translate(-50%, 12px) scale(0.5); }
+            20% { opacity: 1; transform: translate(-50%, -4px) scale(1.15); }
+            80% { opacity: 1; transform: translate(-50%, -22px) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -34px) scale(0.9); }
+        }
+        .anim-love-emoji {
+            animation: love-float-up 2.4s ease-out 1 forwards;
+        }
+
+        .iso-pill-badge {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
+
+    <!-- MAIN CONTAINER -->
+    <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
+
+        <!-- 1. TOP NAVBAR BENTO CARD -->
+        <header class="bg-navy-900 text-white rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3.5 sm:py-4 shadow-bento-lg flex items-center justify-between gap-2 mb-5">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
+                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M9.5 4.2v15.6l3.2 1.1V6.8c0-.7.3-1.1.8-.9.6.2.7.8.7 1.5v5.8c2.2 1.1 3.9 0 3.9-3.1 0-3.2-1.1-4.6-4.4-5.7-1.1-.4-2.8-.9-4.2-.2zM8.3 16.5l-4.5 1.6c-1.3.5-1.5 1.2-.4 1.6 1.1.4 3 .3 4.3-.2l.6-.2v-2.8zm11.8-.8c-1.2-.4-3.1-.5-4.5-.1l-1.9.7v2.4l3.6-1.3c.7-.3 1.5-.2 1.9 0 .4.2.2.6-.5.8l-5 1.8v2.3l6.8-2.5c1.5-.5 1.8-1.4.8-2.1-.3-.2-.7-.4-1.2-.6z"/>
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="font-extrabold text-base sm:text-xl tracking-tight leading-tight truncate">Skawan Playstation</h1>
+                    <p class="text-[11px] sm:text-xs text-blue-200/75 truncate">Sistem Manajemen & Timer Sewa • Firebase Cloud</p>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Toggle Mode Tampilan: Normal vs 2.5D Arena (Khusus Admin) -->
+                <div id="adminViewToggleGroup" class="hidden bg-white/10 border border-white/15 p-1 rounded-xl items-center gap-1" title="Ganti Tampilan Arena">
+                    <button id="btnModeNormal" onclick="setViewMode('normal')"
+                        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-brand-600 text-white shadow-sm">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="6" rx="2"/><rect x="3" y="14" width="18" height="6" rx="2"/>
+                        </svg>
+                        <span class="hidden md:inline">Normal</span>
+                    </button>
+                    <button id="btnModeIso" onclick="setViewMode('iso')"
+                        class="flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-blue-200/80 hover:text-white">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                            <polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/>
+                        </svg>
+                        <span class="hidden md:inline">2.5D Arena</span>
+                    </button>
+                </div>
+
+                <!-- Rekap Data Button (Khusus Admin) -->
+                <button id="adminRecapBtn" onclick="openRecapModal()"
+                    class="hidden items-center gap-2 bg-white/10 hover:bg-white/20 active:scale-95 transition-all text-white text-xs sm:text-sm font-semibold px-3 sm:px-4 py-2 sm:py-2.5 rounded-xl border border-white/15">
+                    <svg class="w-4 h-4 text-blue-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
+                    </svg>
+                    <span class="hidden sm:inline">Rekap Data</span>
+                </button>
+
+                <!-- Tombol Login Admin (Tampil saat Mode Pelanggan) -->
+                <button id="headerLoginAdminBtn" onclick="openAdminLoginModal()"
+                    class="flex items-center gap-1.5 bg-brand-600 hover:bg-brand-500 active:scale-95 transition-all text-white text-xs sm:text-sm font-bold px-3.5 py-2 sm:py-2.5 rounded-xl shadow-md border border-blue-400/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                    </svg>
+                    <span>Login Admin</span>
+                </button>
+
+                <!-- Tombol Keluar Admin (Tampil saat Mode Admin) -->
+                <button id="headerLogoutAdminBtn" onclick="logoutAdmin()" title="Kembali ke Tampilan Pelanggan"
+                    class="hidden items-center gap-1.5 bg-red-500/20 hover:bg-red-500/35 active:scale-95 transition-all text-red-200 text-xs font-bold px-3 py-2 sm:py-2.5 rounded-xl border border-red-400/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+                    </svg>
+                    <span class="hidden sm:inline">Mode Pelanggan</span>
+                </button>
+
+                <!-- Hamburger Menu (Khusus Admin) -->
+                <button id="adminDrawerBtn" onclick="toggleDrawer()" aria-label="Menu Pengaturan"
+                    class="hidden p-2.5 rounded-xl bg-white/10 hover:bg-white/20 active:scale-95 transition-all border border-white/15">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </header>
+
+        <!-- MAIN WORKSPACE CONTAINER -->
+        <div class="bg-white/80 backdrop-blur-md rounded-3xl p-4 sm:p-6 shadow-bento border border-white space-y-5">
+
+            <!-- BANNER STATUS RENTAL UNTUK PELANGGAN (Hanya tampil saat bukan Admin) -->
+            <div id="customerWelcomeBanner" class="bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 shadow-md">
+                <div class="flex items-center gap-3.5">
+                    <div id="crowdStatusIconBox" class="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-2xl shrink-0">
+                        🎮
+                    </div>
+                    <div>
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <h2 class="font-extrabold text-sm sm:text-base tracking-tight">Cek Ketersediaan PS Live</h2>
+                            <span id="crowdBadgePill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500 text-navy-950">
+                                Memuat...
+                            </span>
+                        </div>
+                        <p id="crowdSummaryDesc" class="text-xs text-blue-200/90 mt-1">
+                            Pantau langsung bilik yang kosong atau sisa waktu bermain sebelum datang ke lokasi.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3 bg-white/10 border border-white/15 px-3.5 py-2 rounded-xl">
+                    <div class="text-center">
+                        <span class="block text-[10px] uppercase tracking-wider text-blue-200/75">Kosong / Ready</span>
+                        <span id="customerEmptyUnitsCount" class="font-mono text-lg font-extrabold text-emerald-400">0</span>
+                    </div>
+                    <div class="h-7 w-px bg-white/15"></div>
+                    <div class="text-center">
+                        <span class="block text-[10px] uppercase tracking-wider text-blue-200/75">Sedang Main</span>
+                        <span id="customerBusyUnitsCount" class="font-mono text-lg font-extrabold text-amber-400">0</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 2. DATE BAR & NOTIFIKASI SISTEM (Khusus Admin) -->
+            <div id="adminDateBarSection" class="hidden bg-white rounded-2xl px-4 py-3 border border-slate-200/80 shadow-xs flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-brand-50 text-brand-600 flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                        </svg>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label for="activeDateInput" class="text-xs sm:text-sm font-semibold text-slate-500">Tanggal:</label>
+                        <input type="date" id="activeDateInput"
+                            class="text-xs sm:text-sm font-bold text-navy-900 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2 flex-wrap">
+                    <button id="installAppBtn" onclick="triggerInstallApp()" class="hidden text-xs font-semibold text-white bg-navy-900 hover:bg-navy-800 px-3 py-1.5 rounded-lg transition items-center gap-1.5 shadow-xs">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/>
+                        </svg>
+                        <span>Install App</span>
+                    </button>
+
+                    <button id="notifPermBtn" onclick="requestSystemNotificationPermission(true)"
+                        class="text-xs font-semibold text-amber-700 hover:bg-amber-100 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5"
+                        title="Aktifkan notifikasi agar peringatan tetap muncul saat layar mati atau aplikasi di-minimize">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                        </svg>
+                        <span id="notifPermLabel">Aktifkan Notif</span>
+                    </button>
+
+                    <button onclick="openRecapModal()"
+                        class="text-xs font-semibold text-brand-600 hover:text-brand-700 bg-brand-50 hover:bg-brand-100 px-3 py-1.5 rounded-lg transition">
+                        Lihat Rekap Hari Ini &rarr;
+                    </button>
+
+                    <button onclick="openResumeSavedModal()"
+                        class="text-xs font-bold text-emerald-700 hover:bg-emerald-100 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5"
+                        title="Lanjutkan sisa waktu pemain yang sebelumnya disimpan">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/>
+                        </svg>
+                        <span>Waktu Tersimpan</span>
+                        <span id="savedTimeCountBadge" class="bg-emerald-600 text-white text-[10px] font-extrabold px-1.5 py-0.2 rounded-full">0</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 3. TAMBAH UNIT BARU FORM CARD (Khusus Admin) -->
+            <section id="adminAddUnitSection" class="hidden bg-white rounded-2xl p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+                <div class="flex items-center justify-between mb-3.5">
+                    <h2 class="text-sm sm:text-base font-bold text-navy-900">Tambah Unit Baru</h2>
+                    <!-- Badge Sync Firebase (Klik untuk atur Firebase Config) -->
+                    <div id="firebaseSyncBadge" onclick="openFirebaseConfigModal()" title="Klik untuk mengatur koneksi Firebase Database" class="cursor-pointer inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200/70 text-slate-600 transition">
+                        <span id="syncDot" class="inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        <span id="syncStatusText">Menghubungkan Firebase...</span>
+                    </div>
+                </div>
+
+                <form id="addUnitForm" onsubmit="handleAddUnit(event)" class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Nama Unit</label>
+                        <input type="text" id="unitNameInput" required placeholder="Contoh: PS5 Room 1"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-navy-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Jenis Konsol / Paket</label>
+                        <input type="text" id="unitTypeInput" value="PS5" placeholder="PS5 / PS4 Pro / VIP"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-navy-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+
+                    <div class="sm:col-span-4">
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Harga per Jam (Rp)</label>
+                        <input type="number" id="unitPriceInput" required min="0" step="500" placeholder="Contoh: 5000"
+                            class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-medium text-navy-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500 transition">
+                    </div>
+
+                    <div class="sm:col-span-12 flex items-center justify-end gap-2.5 pt-1">
+                        <button type="button" onclick="resetAddForm()"
+                            class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 text-slate-700 text-xs sm:text-sm font-semibold transition">
+                            Reset
+                        </button>
+                        <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 active:scale-95 text-white text-xs sm:text-sm font-semibold shadow-sm shadow-brand-600/20 flex items-center gap-1.5 transition">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                            <span>Tambah Unit</span>
+                        </button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 4A. VIEW MODE: NORMAL BENTO LIST -->
+            <section id="unitsContainer" class="space-y-3.5">
+                <!-- Unit Cards Rendered Dynamically Here -->
+            </section>
+
+            <!-- 4B. VIEW MODE: 2.5D ISOMETRIC GAMING LOUNGE ARENA -->
+            <section id="isoArenaSection" class="hidden">
+                <div class="iso-arena-bg rounded-3xl p-4 sm:p-6 border border-blue-900/60 shadow-2xl relative overflow-hidden">
+                    <!-- Floating Top HUD Bar -->
+                    <div class="flex flex-wrap items-center justify-between gap-3 mb-6 relative z-20">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <!-- Lampu Indikator Status Firebase (Merah / Kuning / Hijau) + SKAWAN ARENA 2.5D -->
+                            <div id="arenaSyncBadge" onclick="if(isAdminLoggedIn) openFirebaseConfigModal()" title="Status Sinkronisasi Firebase Real-Time"
+                                class="cursor-pointer inline-flex items-center gap-2 bg-navy-950/90 hover:bg-navy-900 border border-blue-400/30 text-white px-3.5 py-1.5 rounded-full text-xs font-extrabold tracking-wide shadow-lg transition">
+                                <span id="arenaSyncLamp" class="w-3 h-3 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.9)] transition-all"></span>
+                                <span>SKAWAN ARENA 2.5D</span>
+                            </div>
+
+                            <span id="arenaWallClock" class="hidden md:inline-block bg-navy-950/80 border border-white/10 text-blue-200 font-mono text-xs px-3 py-1.5 rounded-full">
+                                00:00:00
+                            </span>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <button onclick="triggerRandomArenaBanter()" class="bg-white/10 hover:bg-white/20 text-blue-100 border border-white/15 px-3 py-1.5 rounded-full text-xs font-semibold transition flex items-center gap-1.5">
+                                <span>💬 Obrolan Pemain</span>
+                            </button>
+                            <button id="arenaBackNormalBtn" onclick="setViewMode('normal')" class="hidden bg-brand-600 hover:bg-brand-500 text-white px-3.5 py-1.5 rounded-full text-xs font-bold shadow-md transition">
+                                Kembali ke Mode Normal
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Denah Lantai & Kasir Operator -->
+                    <div class="relative z-10">
+                        <div class="mb-6 bg-navy-900/80 border border-blue-400/25 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-4 backdrop-blur-md">
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12 shrink-0" viewBox="0 0 80 80" fill="none">
+                                    <polygon points="40,12 72,28 40,44 8,28" fill="#1E3A8A" stroke="#3B82F6" stroke-width="1.5"/>
+                                    <polygon points="8,28 40,44 40,62 8,46" fill="#172554"/>
+                                    <polygon points="72,28 40,44 40,62 72,46" fill="#0F172A"/>
+                                    <circle cx="40" cy="30" r="8" fill="#FDBA74"/>
+                                    <path d="M32 28C32 22 48 22 48 28Z" fill="#0F172A"/>
+                                    <path d="M28 45C28 37 52 37 52 45" fill="#2563EB"/>
+                                    <polygon points="34,46 44,41 50,44 40,49" fill="#38BDF8"/>
+                                </svg>
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <span class="iso-pill-badge text-white text-xs font-bold px-2.5 py-0.5 rounded-full inline-flex items-center gap-1.5">
+                                            Operator <span class="bg-amber-400 text-navy-950 text-[10px] font-black px-1.5 py-0.2 rounded-full">Kasir</span>
+                                        </span>
+                                    </div>
+                                    <p id="operatorSpeechText" class="text-xs text-blue-200 mt-1 italic">"Semua unit siap tempur, bos!"</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-4 text-right">
+                                <div>
+                                    <span class="block text-[10px] uppercase tracking-wider text-blue-300/70">Unit Terisi</span>
+                                    <span id="arenaActiveCount" class="font-mono text-lg font-extrabold text-emerald-400">0 / 0</span>
+                                </div>
+                                <div id="arenaRevenueDivider" class="hidden h-8 w-px bg-blue-400/20"></div>
+                                <div id="arenaRevenueBox" class="hidden">
+                                    <span class="block text-[10px] uppercase tracking-wider text-blue-300/70">Omzet Hari Ini</span>
+                                    <span id="arenaTodayRevenue" class="font-mono text-base sm:text-lg font-extrabold text-amber-400">Rp 0</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="isoStationsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 pt-4">
+                            <!-- Isometric Booths Rendered Here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+
+        <!-- 5. FITUR UTAMA BENTO FOOTER CARD (Khusus Admin) -->
+        <section id="adminGuideSection" class="hidden mt-6 bg-white/90 backdrop-blur-md rounded-3xl shadow-bento border border-white p-5 sm:p-7">
+            <div class="flex items-center justify-between gap-3">
+                <button type="button" onclick="toggleGuideSection()" class="flex items-center gap-2 text-left group focus:outline-none">
+                    <h3 class="text-lg font-extrabold text-navy-900 group-hover:text-brand-600 transition">Panduan & Fitur Utama</h3>
+                </button>
+                <button type="button" id="toggleGuideBtn" onclick="toggleGuideSection()"
+                    class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-brand-50 text-slate-600 hover:text-brand-700 text-xs font-bold transition active:scale-95">
+                    <span id="toggleGuideBtnText">Sembunyikan</span>
+                    <svg id="toggleGuideChevron" class="w-4 h-4 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/>
+                    </svg>
+                </button>
+            </div>
+            <div id="guideContentGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 mt-5">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-navy-900 text-sm">Tambah Unit</h4>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Input unit baru dengan nama bebas serta nominal harga sewa per jam.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-navy-900 text-sm">Firebase Real-Time Sync</h4>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Perubahan timer, save waktu, dan rekap langsung tersinkron detik itu juga ke semua perangkat.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-navy-900 text-sm">Rekap Harian, Shift & Bulanan</h4>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Pantau omzet 1 hari penuh, filter jam jaga karyawan, maupun akumulasi omzet bulanan.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-navy-900 text-sm">Save & Lanjut Waktu Pemain</h4>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Simpan sisa waktu pemain ke cloud dan lanjutkan kapan saja tanpa menghitung nominal 2 kali.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-full bg-brand-50 text-brand-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-navy-900 text-sm">Notifikasi & Alarm</h4>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Peringatan visual saat tersisa 5 menit serta bunyi alarm otomatis ketika waktu habis.</p>
+                    </div>
+                </div>
+
+                <div class="flex items-start gap-3.5">
+                    <div class="w-9 h-9 rounded-full bg-red-50 text-red-600 flex items-center justify-center shrink-0 mt-0.5">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    </div>
+                    <div>
+                        <h4 class="font-bold text-navy-900 text-sm">Hapus & Catat Transaksi</h4>
+                        <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">Simpan sesi ke laporan rekap atau hapus unit yang sudah tidak digunakan.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- FLOATING TOAST NOTIFICATION -->
+    <div id="toastContainer" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2.5 w-[92%] max-w-md pointer-events-none"></div>
+
+    <!-- MODAL: SET TIMER DURASI -->
+    <div id="timerModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-extrabold text-navy-900" id="timerModalTitle">Atur Durasi Rental</h3>
+                    <p class="text-xs text-slate-500" id="timerModalSubtitle">PS5 Room 1</p>
+                </div>
+                <button onclick="closeTimerModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="mb-4">
+                <span class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-2">Paket Cepat</span>
+                <div class="grid grid-cols-4 gap-2">
+                    <button type="button" onclick="applyPresetDuration(0, 30, 0)" class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">30 Mnt</button>
+                    <button type="button" onclick="applyPresetDuration(1, 0, 0)" class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">1 Jam</button>
+                    <button type="button" onclick="applyPresetDuration(2, 0, 0)" class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">2 Jam</button>
+                    <button type="button" onclick="applyPresetDuration(3, 0, 0)" class="py-2 px-2 rounded-xl bg-brand-50 hover:bg-brand-100 text-brand-700 text-xs font-bold transition">3 Jam</button>
+                </div>
+            </div>
+
+            <form onsubmit="saveTimerDuration(event)" class="space-y-5">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200/80 flex items-center justify-center gap-2 sm:gap-3">
+                    <div class="text-center">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">JAM (00-99)</label>
+                        <input type="number" id="inputHours" min="0" max="99" value="1" required
+                            class="w-20 h-16 text-center font-mono text-3xl font-bold bg-white border border-slate-300 rounded-xl text-navy-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <span class="text-2xl font-bold text-slate-400 pt-5">:</span>
+                    <div class="text-center">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">MENIT (00-59)</label>
+                        <input type="number" id="inputMinutes" min="0" max="59" value="0" required
+                            class="w-20 h-16 text-center font-mono text-3xl font-bold bg-white border border-slate-300 rounded-xl text-navy-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                    <span class="text-2xl font-bold text-slate-400 pt-5">:</span>
+                    <div class="text-center">
+                        <label class="block text-[11px] font-bold text-slate-500 mb-1">DETIK (00-59)</label>
+                        <input type="number" id="inputSeconds" min="0" max="59" value="0" required
+                            class="w-20 h-16 text-center font-mono text-3xl font-bold bg-white border border-slate-300 rounded-xl text-navy-900 focus:ring-2 focus:ring-brand-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-brand-50/80 border border-brand-100 rounded-2xl p-3.5 flex items-center justify-between">
+                    <div>
+                        <span class="block text-[11px] font-semibold text-brand-700">Estimasi Biaya Sewa</span>
+                        <span class="block text-[11px] text-slate-500">Tarif: <strong id="modalHourlyRateText">Rp 0 / jam</strong></span>
+                    </div>
+                    <span id="modalCalculatedPrice" class="font-mono text-lg font-extrabold text-navy-900">Rp 0</span>
+                </div>
+
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button type="button" onclick="closeTimerModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/20 transition">
+                        Terapkan Durasi
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: REKAP PENYEWAAN HARIAN & BULANAN -->
+    <div id="recapModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-40 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-4 flex items-center justify-between shrink-0 gap-3">
+                <div>
+                    <h3 class="text-lg font-bold" id="recapModalTitle">Rekap Penyewaan Harian</h3>
+                    <p class="text-xs text-blue-200" id="recapDateLabel">Tanggal: -</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <div class="bg-white/10 border border-white/15 p-1 rounded-xl flex items-center gap-1">
+                        <button type="button" id="btnRecapPeriodDaily" onclick="setRecapPeriodMode('daily')"
+                            class="px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition">
+                            Harian
+                        </button>
+                        <button type="button" id="btnRecapPeriodMonthly" onclick="setRecapPeriodMode('monthly')"
+                            class="px-3 py-1 rounded-lg text-xs font-bold text-blue-200 hover:text-white transition">
+                            Bulanan
+                        </button>
+                    </div>
+                    <button onclick="closeRecapModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                <!-- Filter Shift / Rentang Jam Karyawan (Mode Harian) -->
+                <div id="recapDailyFilterBox" class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3.5 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-navy-900 flex items-center gap-1.5">
+                            <svg class="w-4 h-4 text-brand-600" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                            </svg>
+                            <span>Filter Waktu Jaga / Shift</span>
+                        </span>
+                        <div class="inline-flex bg-slate-200/80 p-1 rounded-xl">
+                            <button type="button" id="btnFilterFullDay" onclick="setRecapFilterMode('all')"
+                                class="px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition">
+                                1 Hari Penuh
+                            </button>
+                            <button type="button" id="btnFilterRange" onclick="setRecapFilterMode('range')"
+                                class="px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition">
+                                Jam Tertentu
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="recapTimeRangeBox" class="hidden pt-2 border-t border-slate-200/80 flex flex-wrap items-center gap-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <label for="recapStartTime" class="text-[11px] font-semibold text-slate-500">Dari Jam:</label>
+                            <input type="time" id="recapStartTime" value="08:00" onchange="renderRecapModalContent()"
+                                class="text-xs font-mono font-bold text-navy-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label for="recapEndTime" class="text-[11px] font-semibold text-slate-500">Sampai Jam:</label>
+                            <input type="time" id="recapEndTime" value="17:00" onchange="renderRecapModalContent()"
+                                class="text-xs font-mono font-bold text-navy-900 bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                        </div>
+                        <span class="text-[10px] text-slate-400 italic">*Berdasarkan jam mulai sewa (mendukung shift lewat tengah malam)</span>
+                    </div>
+                </div>
+
+                <!-- Filter Bulan (Mode Bulanan) -->
+                <div id="recapMonthlyFilterBox" class="hidden bg-brand-50/60 border border-brand-200/80 rounded-2xl p-3.5 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-brand-600 text-white flex items-center justify-center shrink-0">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                            </svg>
+                        </div>
+                        <div>
+                            <label for="recapMonthInput" class="block text-xs font-bold text-navy-900">Pilih Bulan Rekap</label>
+                            <span class="block text-[10px] text-slate-500">Menampilkan seluruh akumulasi transaksi dalam 1 bulan</span>
+                        </div>
+                    </div>
+                    <input type="month" id="recapMonthInput" onchange="handleRecapMonthChange(this.value)"
+                        class="text-xs sm:text-sm font-bold text-navy-900 bg-white border border-slate-300 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div class="bg-brand-50 border border-brand-100 rounded-2xl p-4">
+                        <span class="text-xs font-semibold text-brand-700" id="recapRevenueCardLabel">Total Pendapatan</span>
+                        <p class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1" id="recapTotalRevenue">Rp 0</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                        <span class="text-xs font-semibold text-slate-500">Jumlah Transaksi</span>
+                        <p class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1" id="recapTotalTx">0 Sesi</p>
+                    </div>
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-4">
+                        <span class="text-xs font-semibold text-slate-500">Total Durasi Sewa</span>
+                        <p class="text-xl sm:text-2xl font-extrabold text-navy-900 mt-1 font-mono" id="recapTotalDuration">00:00:00</p>
+                    </div>
+                </div>
+
+                <!-- Rincian Per Tanggal (Khusus Mode Bulanan) -->
+                <div id="recapMonthlyDailyBreakdownSection" class="hidden">
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Rincian Pendapatan Per Tanggal</h4>
+                    <div id="recapMonthlyDailyList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
+                </div>
+
+                <div>
+                    <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-2.5">Rekap Per Unit</h4>
+                    <div id="recapPerUnitList" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400" id="recapHistorySectionTitle">Riwayat Transaksi Tercatat</h4>
+                        <button onclick="exportRecapText()" class="text-xs font-semibold text-brand-600 hover:underline flex items-center gap-1">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3"/></svg>
+                            Salin Laporan
+                        </button>
+                    </div>
+                    <div id="recapHistoryList" class="space-y-2 max-h-56 overflow-y-auto pr-1"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SLIDE-OVER MENU DRAWER -->
+    <div id="menuDrawer" class="fixed inset-0 bg-navy-950/50 backdrop-blur-xs z-50 hidden justify-end">
+        <div class="bg-white w-80 max-w-[85vw] h-full p-6 shadow-2xl flex flex-col justify-between">
+            <div class="space-y-6">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-4">
+                    <div class="flex items-center gap-2.5">
+                        <div class="w-8 h-8 rounded-lg bg-navy-900 text-white flex items-center justify-center font-bold text-sm">SP</div>
+                        <span class="font-extrabold text-navy-900">Menu Skawan</span>
+                    </div>
+                    <button onclick="toggleDrawer()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <nav class="space-y-2">
+                    <button onclick="toggleDrawer(); setViewMode(currentViewMode === 'normal' ? 'iso' : 'normal');" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brand-50 text-left text-sm font-semibold text-navy-900 transition">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+                        <span>Ganti Mode Tampilan (Normal / 2.5D)</span>
+                    </button>
+
+                    <button onclick="toggleDrawer(); openRecapModal();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brand-50 text-left text-sm font-semibold text-navy-900 transition">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                        <span>Lihat Rekap Pendapatan</span>
+                    </button>
+
+                    <button onclick="toggleDrawer(); openResumeSavedModal();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-50 text-left text-sm font-semibold text-navy-900 transition">
+                        <svg class="w-5 h-5 text-emerald-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 5a2 2 0 012-2h10a2 2 0 012 2v16l-7-3.5L5 21V5z"/></svg>
+                        <span>Lanjutkan Waktu Tersimpan</span>
+                    </button>
+
+                    <button onclick="toggleDrawer(); testAlarmSound();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brand-50 text-left text-sm font-semibold text-navy-900 transition">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/></svg>
+                        <span>Uji Suara Alarm</span>
+                    </button>
+
+                    <button onclick="toggleDrawer(); seedDemoUnits();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brand-50 text-left text-sm font-semibold text-navy-900 transition">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                        <span>Muat Contoh Unit Default</span>
+                    </button>
+
+                    <button onclick="toggleDrawer(); openFirebaseConfigModal();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-amber-50 text-left text-sm font-semibold text-navy-900 transition">
+                        <svg class="w-5 h-5 text-amber-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+                        <span>Konfigurasi Firebase Database</span>
+                    </button>
+
+                    <button onclick="toggleDrawer(); triggerInstallApp();" class="w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-brand-50 text-left text-sm font-semibold text-navy-900 transition">
+                        <svg class="w-5 h-5 text-brand-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                        <span>Install ke Layar Utama HP</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="border-t border-slate-100 pt-4 space-y-3">
+                <p class="text-[11px] text-slate-400 leading-relaxed">
+                    Dihosting di Vercel & tersinkronisasi secara real-time menggunakan Firebase Realtime Database.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION MODAL -->
+    <div id="confirmModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <h3 class="text-lg font-extrabold text-navy-900" id="confirmTitle">Konfirmasi</h3>
+            <p class="text-sm text-slate-600 mt-1.5" id="confirmMessage">Apakah Anda yakin?</p>
+            <div class="flex items-center gap-2.5 mt-6">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">Batal</button>
+                <button id="confirmYesBtn" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white font-semibold text-sm transition">Ya, Lanjutkan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: KONFIGURASI FIREBASE REALTIME DATABASE -->
+    <div id="firebaseConfigModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-navy-900">Hubungkan Firebase Database</h3>
+                    <p class="text-xs text-slate-500">Sinkronisasi real-time antar HP & komputer kasir</p>
+                </div>
+                <button onclick="closeFirebaseConfigModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-xs text-amber-900 space-y-1.5 mb-4">
+                <p class="font-bold">Cara Mendapatkan Konfigurasi Firebase (Gratis):</p>
+                <ol class="list-decimal list-inside space-y-1 text-[11px] text-amber-800">
+                    <li>Buka <strong>console.firebase.google.com</strong> &rarr; Buat Project baru.</li>
+                    <li>Masuk ke menu <strong>Build &rarr; Realtime Database &rarr; Create Database</strong> (pilih lokasi Singapore, mode <em>Test Mode</em>).</li>
+                    <li>Buka <strong>Project Settings (ikon roda gigi) &rarr; Your apps &rarr; Web (&lt;/&gt;)</strong>, lalu salin kode <code>firebaseConfig</code> dan tempelkan di bawah ini.</li>
+                </ol>
+            </div>
+
+            <form onsubmit="saveFirebaseConfig(event)" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tempelkan JSON / Objek <code>firebaseConfig</code> Anda:</label>
+                    <textarea id="firebaseConfigTextarea" rows="7" required
+                        placeholder='{
+  "apiKey": "AIzaSy...",
+  "authDomain": "skawan-ps.firebaseapp.com",
+  "databaseURL": "https://skawan-ps-default-rtdb.asia-southeast1.firebasedatabase.app",
+  "projectId": "skawan-ps",
+  "storageBucket": "skawan-ps.appspot.com",
+  "messagingSenderId": "123456789",
+  "appId": "1:123456789:web:abcdef"
+}'
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs font-mono text-navy-900 focus:ring-2 focus:ring-brand-500 focus:outline-none"></textarea>
+                </div>
+
+                <div class="flex items-center justify-between gap-2 pt-1">
+                    <button type="button" onclick="pushLocalDataToFirebase()" class="px-3.5 py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-bold text-xs transition">
+                        Upload Data Lokal ke Cloud
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="closeFirebaseConfigModal()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-xs transition">Batal</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs shadow-sm transition">Simpan & Hubungkan</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: SAVE WAKTU PEMAIN -->
+    <div id="saveTimeModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-3">
+                <div>
+                    <h3 class="text-lg font-extrabold text-navy-900">Save Sisa Waktu Pemain</h3>
+                    <p class="text-xs text-slate-500" id="saveTimeUnitLabel">PS5 Room 1</p>
+                </div>
+                <button onclick="closeSaveTimeModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 mb-4 flex items-center justify-between">
+                <div>
+                    <span class="block text-[11px] font-semibold text-emerald-700">Sisa Waktu yang Disimpan</span>
+                    <span class="block text-[10px] text-slate-500 mt-0.5">Tidak akan dihitung 2x di Rekap saat dilanjutkan</span>
+                </div>
+                <span id="saveTimePreviewHMS" class="font-mono text-xl font-extrabold text-emerald-800">00:00:00</span>
+            </div>
+
+            <form onsubmit="confirmSavePlayerTime(event)" class="space-y-4">
+                <div>
+                    <label for="savePlayerNameInput" class="block text-xs font-bold text-slate-700 mb-1.5">Nama Pemain</label>
+                    <input type="text" id="savePlayerNameInput" required placeholder="Contoh: Budi / Bang Andi"
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-semibold text-navy-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button type="button" onclick="closeSaveTimeModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-md shadow-emerald-600/20 transition">
+                        Simpan Waktu
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: LANJUTKAN WAKTU TERSIMPAN -->
+    <div id="resumeSavedModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[88vh] flex flex-col shadow-2xl border border-slate-100 overflow-hidden">
+            <div class="bg-emerald-700 text-white px-6 py-4 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="text-lg font-bold">Lanjutkan Waktu Tersimpan</h3>
+                    <p class="text-xs text-emerald-100">Pilih nama pemain untuk melanjutkan sisa waktu tanpa rekap ganda</p>
+                </div>
+                <button onclick="closeResumeSavedModal()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <div class="p-5 overflow-y-auto space-y-4">
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5">
+                    <label for="resumeTargetUnitSelect" class="block text-xs font-bold text-navy-900 mb-1.5">Pilih Unit Tujuan (Kosong / Ready):</label>
+                    <select id="resumeTargetUnitSelect"
+                        class="w-full px-3 py-2.5 bg-white border border-slate-300 rounded-xl text-xs sm:text-sm font-bold text-navy-900 focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                    </select>
+                </div>
+
+                <div id="savedTimesListContainer" class="space-y-2.5"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL: LOGIN ADMIN -->
+    <div id="adminLoginModal" class="fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-navy-900 text-white flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <h3 class="text-base font-extrabold text-navy-900">Login Admin Kasir</h3>
+                        <p class="text-[11px] text-slate-500">Masuk untuk mengelola timer & rekap</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminLoginModal()" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <form onsubmit="handleAdminLoginSubmit(event)" class="space-y-4">
+                <div>
+                    <label for="adminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1.5">PIN / Password Admin</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="Masukkan password admin..."
+                        class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm font-bold text-navy-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-500">
+                </div>
+
+                <div class="flex items-center gap-2.5 pt-1">
+                    <button type="button" onclick="closeAdminLoginModal()" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-sm transition">
+                        Batal
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white font-bold text-sm shadow-md shadow-brand-600/20 transition">
+                        Masuk Admin
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * ============================================================================
+         * SKAWAN PLAYSTATION - FIREBASE REALTIME DATABASE + VERCEL EDITION
+         * ============================================================================
+         * 1. Password Admin Default: "skawan123" (Bisa Anda ubah di bawah)
+         * 2. Tempelkan objek firebaseConfig Anda di bawah ini agar otomatis terhubung
+         *    di semua perangkat (HP pelanggan & kasir) tanpa perlu input ulang.
+         */
+        const ADMIN_PASSWORD = 'skawan123';
+
+        const firebaseConfig = {
+        apiKey: "AIzaSyC0PpPDtj8Dan2rOlTqUbhB6-G44x2ZY2w",
+        authDomain: "skawan-playstation.firebaseapp.com",
+        databaseURL: "https://skawan-playstation-default-rtdb.firebaseio.com",
+        projectId: "skawan-playstation",
+        storageBucket: "skawan-playstation.firebasestorage.app",
+        messagingSenderId: "735063780275",
+        appId: "1:735063780275:web:c284ea846d15f6164ab9c6",
+        measurementId: "G-N9V77XPFF5"
+        };
+
+        const STORAGE_ADMIN_AUTH_KEY = 'skawan_ps_is_admin_v1';
+        const STORAGE_UNITS_KEY = 'skawan_ps_units_v2';
+        const STORAGE_RECAP_KEY = 'skawan_ps_recap_v2';
+        const STORAGE_SAVED_TIMES_KEY = 'skawan_ps_saved_times_v1';
+        const STORAGE_DATE_KEY = 'skawan_ps_active_date_v2';
+        const STORAGE_VIEW_MODE_KEY = 'skawan_ps_view_mode_v1';
+        const STORAGE_GUIDE_COLLAPSED_KEY = 'skawan_ps_guide_collapsed_v1';
+        const STORAGE_FIREBASE_CFG_KEY = 'skawan_ps_firebase_config_v1';
+
+        let isAdminLoggedIn = sessionStorage.getItem(STORAGE_ADMIN_AUTH_KEY) === 'true';
+        let firebaseDb = null;
+        let isFirebaseReady = false;
+        let isApplyingRemoteUpdate = false;
+
+        let units = JSON.parse(localStorage.getItem(STORAGE_UNITS_KEY) || '[]');
+        let recapLogs = JSON.parse(localStorage.getItem(STORAGE_RECAP_KEY) || '{}');
+        let savedTimes = JSON.parse(localStorage.getItem(STORAGE_SAVED_TIMES_KEY) || '[]');
+
+        const todayISO = new Date().toISOString().split('T')[0];
+        let selectedDate = localStorage.getItem(STORAGE_DATE_KEY) || todayISO;
+        let currentViewMode = localStorage.getItem(STORAGE_VIEW_MODE_KEY) || 'iso';
+        let editingUnitId = null;
+        let savingUnitId = null;
+        let recapPeriodMode = 'daily';
+        let recapFilterMode = 'all';
+        let selectedRecapMonth = selectedDate.slice(0, 7);
+
+        const activeSpeechBubbles = {};
+        const unitChoreography = {};
+
+        const GAMER_BANTER = {
+            running: [
+                "Ayo push rank! 🔥",
+                "Waduh kena comeback!",
+                "Goool!! Selebrasi dulu!",
+                "Jangan kasih kendor bro!",
+                "Fokus final match!",
+                "Skill dewa keluar nih 😎"
+            ],
+            urgent: [
+                "Waduh tinggal bentar lagi!",
+                "Tambah 1 jam lagi gas?",
+                "Cepetan selesain match-nya!"
+            ],
+            paused: [
+                "Bentar beli minum dulu...",
+                "Istirahat tangan pegel 😅",
+                "Jangan di-reset ya mas!"
+            ],
+            finished: [
+                "Yah waktu habis!! 😭",
+                "Mas, nambah 1 jam dong!",
+                "GGWP! Seru banget tadi."
+            ]
+        };
+
+        const OPERATOR_QUOTES = [
+            "Semua unit siap tempur, bos!",
+            "Jangan lupa catat rekap harian ya.",
+            "Cek bilik yang hampir habis waktunya.",
+            "Pelayanan cepat, pelanggan betah!",
+            "Klik bilik 2.5D untuk atur durasi cepat."
+        ];
+
+        const unitsContainer = document.getElementById('unitsContainer');
+        const isoArenaSection = document.getElementById('isoArenaSection');
+        const activeDateInput = document.getElementById('activeDateInput');
+
+        // =========================================================
+        // MODE PELANGGAN VS LOGIN ADMIN
+        // =========================================================
+        function openAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            const input = document.getElementById('adminPasswordInput');
+            if (input) input.value = '';
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => { if (input) input.focus(); }, 60);
+        }
+
+        function closeAdminLoginModal() {
+            const modal = document.getElementById('adminLoginModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleAdminLoginSubmit(e) {
+            e.preventDefault();
+            const input = document.getElementById('adminPasswordInput');
+            const pwd = input ? input.value.trim() : '';
+            if (pwd === ADMIN_PASSWORD) {
+                isAdminLoggedIn = true;
+                sessionStorage.setItem(STORAGE_ADMIN_AUTH_KEY, 'true');
+                closeAdminLoginModal();
+                applyRoleUI();
+                showToast('Login Berhasil', 'Selamat datang di Dashboard Admin Full Fitur.', 'info');
+            } else {
+                showToast('Password Salah', 'PIN / Password admin tidak sesuai.', 'danger');
+                if (input) {
+                    input.value = '';
+                    input.focus();
+                }
+            }
+        }
+
+        function logoutAdmin() {
+            isAdminLoggedIn = false;
+            sessionStorage.removeItem(STORAGE_ADMIN_AUTH_KEY);
+            applyRoleUI();
+            showToast('Mode Pelanggan Aktif', 'Tampilan dikembalikan ke layar publik 2.5D Arena.', 'info');
+        }
+
+        function applyRoleUI() {
+            const adminToggleGroup = document.getElementById('adminViewToggleGroup');
+            const adminRecapBtn = document.getElementById('adminRecapBtn');
+            const adminDrawerBtn = document.getElementById('adminDrawerBtn');
+            const headerLoginBtn = document.getElementById('headerLoginAdminBtn');
+            const headerLogoutBtn = document.getElementById('headerLogoutAdminBtn');
+
+            const customerBanner = document.getElementById('customerWelcomeBanner');
+            const adminDateBar = document.getElementById('adminDateBarSection');
+            const adminAddUnit = document.getElementById('adminAddUnitSection');
+            const adminGuide = document.getElementById('adminGuideSection');
+            const arenaBackNormalBtn = document.getElementById('arenaBackNormalBtn');
+            const arenaRevDivider = document.getElementById('arenaRevenueDivider');
+            const arenaRevBox = document.getElementById('arenaRevenueBox');
+
+            if (isAdminLoggedIn) {
+                if (adminToggleGroup) { adminToggleGroup.classList.remove('hidden'); adminToggleGroup.classList.add('flex'); }
+                if (adminRecapBtn) { adminRecapBtn.classList.remove('hidden'); adminRecapBtn.classList.add('flex'); }
+                if (adminDrawerBtn) { adminDrawerBtn.classList.remove('hidden'); adminDrawerBtn.classList.add('inline-flex'); }
+                if (headerLoginBtn) headerLoginBtn.classList.add('hidden');
+                if (headerLogoutBtn) { headerLogoutBtn.classList.remove('hidden'); headerLogoutBtn.classList.add('flex'); }
+
+                if (customerBanner) customerBanner.classList.add('hidden');
+                if (adminDateBar) { adminDateBar.classList.remove('hidden'); adminDateBar.classList.add('flex'); }
+                if (adminAddUnit) adminAddUnit.classList.remove('hidden');
+                if (adminGuide) adminGuide.classList.remove('hidden');
+                if (arenaBackNormalBtn) arenaBackNormalBtn.classList.remove('hidden');
+                if (arenaRevDivider) arenaRevDivider.classList.remove('hidden');
+                if (arenaRevBox) arenaRevBox.classList.remove('hidden');
+
+                setViewMode(localStorage.getItem(STORAGE_VIEW_MODE_KEY) || 'normal');
+            } else {
+                if (adminToggleGroup) { adminToggleGroup.classList.add('hidden'); adminToggleGroup.classList.remove('flex'); }
+                if (adminRecapBtn) { adminRecapBtn.classList.add('hidden'); adminRecapBtn.classList.remove('flex'); }
+                if (adminDrawerBtn) { adminDrawerBtn.classList.add('hidden'); adminDrawerBtn.classList.remove('inline-flex'); }
+                if (headerLoginBtn) headerLoginBtn.classList.remove('hidden');
+                if (headerLogoutBtn) headerLogoutBtn.classList.add('hidden');
+
+                if (customerBanner) customerBanner.classList.remove('hidden');
+                if (adminDateBar) { adminDateBar.classList.add('hidden'); adminDateBar.classList.remove('flex'); }
+                if (adminAddUnit) adminAddUnit.classList.add('hidden');
+                if (adminGuide) adminGuide.classList.add('hidden');
+                if (arenaBackNormalBtn) arenaBackNormalBtn.classList.add('hidden');
+                if (arenaRevDivider) arenaRevDivider.classList.add('hidden');
+                if (arenaRevBox) arenaRevBox.classList.add('hidden');
+
+                setViewMode('iso', false);
+            }
+        }
+
+        function updateCustomerCrowdStatus() {
+            const total = units.length;
+            const busyCount = units.filter(u => u.status === 'running' || u.status === 'paused' || u.status === 'finished').length;
+            const emptyCount = Math.max(0, total - busyCount);
+
+            const emptyEl = document.getElementById('customerEmptyUnitsCount');
+            const busyEl = document.getElementById('customerBusyUnitsCount');
+            const pillEl = document.getElementById('crowdBadgePill');
+            const descEl = document.getElementById('crowdSummaryDesc');
+            const iconBox = document.getElementById('crowdStatusIconBox');
+
+            if (emptyEl) emptyEl.textContent = String(emptyCount);
+            if (busyEl) busyEl.textContent = String(busyCount);
+            if (!pillEl || !descEl) return;
+
+            if (total === 0) {
+                pillEl.textContent = 'Belum Ada Data Unit';
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-400 text-navy-950';
+                descEl.textContent = 'Admin belum mengatur daftar unit PlayStation.';
+            } else if (emptyCount === 0) {
+                pillEl.textContent = 'FULL / RAME BANGET 🔥';
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-red-500 text-white animate-pulse';
+                if (iconBox) iconBox.textContent = '🔥';
+                descEl.textContent = 'Semua unit sedang terisi! Cek sisa waktu di bawah untuk melihat bilik yang sebentar lagi selesai.';
+            } else if (busyCount >= Math.ceil(total / 2)) {
+                pillEl.textContent = `LUMAYAN RAME • Sisa ${emptyCount} Kosong`;
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-400 text-navy-950';
+                if (iconBox) iconBox.textContent = '⚡';
+                descEl.textContent = `Masih tersedia ${emptyCount} unit kosong siap pakai. Buruan merapat sebelum kehabisan!`;
+            } else {
+                pillEl.textContent = `SEPI / BANYAK KOSONG (${emptyCount} Ready)`;
+                pillEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-400 text-navy-950';
+                if (iconBox) iconBox.textContent = '✅';
+                descEl.textContent = `Suasana masih lengang! Tersedia ${emptyCount} dari ${total} unit yang siap langsung dimainkan.`;
+            }
+        }
+
+        // =========================================================
+        // VIEW MODE & HELPERS
+        // =========================================================
+        function setViewMode(mode, persistPreference = true) {
+            currentViewMode = mode === 'iso' ? 'iso' : 'normal';
+            if (persistPreference && isAdminLoggedIn) {
+                localStorage.setItem(STORAGE_VIEW_MODE_KEY, currentViewMode);
+            }
+
+            const btnNormal = document.getElementById('btnModeNormal');
+            const btnIso = document.getElementById('btnModeIso');
+            const topSyncBadge = document.getElementById('firebaseSyncBadge');
+
+            if (currentViewMode === 'iso') {
+                if (btnIso) btnIso.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-brand-600 text-white shadow-sm';
+                if (btnNormal) btnNormal.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-blue-200/80 hover:text-white';
+                unitsContainer.classList.add('hidden');
+                isoArenaSection.classList.remove('hidden');
+                if (topSyncBadge) topSyncBadge.classList.add('hidden');
+            } else {
+                if (btnNormal) btnNormal.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all bg-brand-600 text-white shadow-sm';
+                if (btnIso) btnIso.className = 'flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-bold transition-all text-blue-200/80 hover:text-white';
+                isoArenaSection.classList.add('hidden');
+                unitsContainer.classList.remove('hidden');
+                if (topSyncBadge) topSyncBadge.classList.remove('hidden');
+            }
+
+            renderUnits(true);
+        }
+
+        function formatRupiah(amount) {
+            const num = Number(amount) || 0;
+            return 'Rp ' + num.toLocaleString('id-ID');
+        }
+
+        function calculateRoundedRentalPrice(hourlyRate, durationSeconds) {
+            const rate = Math.max(0, Number(hourlyRate) || 0);
+            const sec = Math.max(0, Number(durationSeconds) || 0);
+            if (rate === 0 || sec === 0) return 0;
+            const rawPrice = (rate / 3600) * sec;
+            const cleanRaw = Math.round(rawPrice * 100) / 100;
+            return Math.ceil(cleanRaw / 1000) * 1000;
+        }
+
+        function formatTimeHMS(totalSeconds) {
+            const sec = Math.max(0, Math.floor(totalSeconds));
+            const h = Math.floor(sec / 3600);
+            const m = Math.floor((sec % 3600) / 60);
+            const s = sec % 60;
+            return [
+                String(h).padStart(2, '0'),
+                String(m).padStart(2, '0'),
+                String(s).padStart(2, '0')
+            ].join(':');
+        }
+
+        function formatClockTime(timestamp) {
+            if (!timestamp) return '--:--';
+            const d = new Date(timestamp);
+            return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+        }
+
+        function formatReadableDate(isoStr) {
+            if (!isoStr) return '-';
+            const parts = String(isoStr).split('-');
+            if (parts.length !== 3) return isoStr;
+            const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${parts[2]} ${months[mIdx] || parts[1]} ${parts[0]}`;
+        }
+
+        function formatReadableMonth(ymStr) {
+            if (!ymStr) return '-';
+            const parts = String(ymStr).split('-');
+            if (parts.length !== 2) return ymStr;
+            const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+            const mIdx = parseInt(parts[1], 10) - 1;
+            return `${months[mIdx] || parts[1]} ${parts[0]}`;
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(title, message, type = 'info') {
+            const container = document.getElementById('toastContainer');
+            if (!container) return;
+
+            const colors = {
+                info: 'bg-navy-900 text-white border-blue-400/30',
+                warning: 'bg-amber-500 text-navy-950 border-amber-300',
+                danger: 'bg-red-600 text-white border-red-300'
+            };
+
+            const toast = document.createElement('div');
+            toast.className = `${colors[type] || colors.info} pointer-events-auto rounded-2xl px-4 py-3 shadow-2xl border flex items-start justify-between gap-3 transition-all duration-300 transform translate-y-2 opacity-0`;
+            toast.innerHTML = `
+                <div>
+                    <p class="font-extrabold text-xs sm:text-sm">${escapeHtml(title)}</p>
+                    <p class="text-[11px] sm:text-xs opacity-90 mt-0.5">${escapeHtml(message)}</p>
+                </div>
+                <button onclick="this.parentElement.remove()" class="text-xs font-bold opacity-70 hover:opacity-100 px-1">✕</button>
+            `;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 4200);
+        }
+
+        // =========================================================
+        // CHOREOGRAPHY ANIMATION HELPERS (2.5D ARENA)
+        // =========================================================
+        function hasActiveChoreography(unitId) {
+            const c = unitChoreography[unitId];
+            return Boolean(c && Date.now() < c.expiresAt);
+        }
+
+        function triggerUnitChoreography(unitId, type, durationMs = 3600) {
+            if (unitChoreography[unitId] && unitChoreography[unitId].timerId) {
+                clearTimeout(unitChoreography[unitId].timerId);
+            }
+            const timerId = setTimeout(() => {
+                delete unitChoreography[unitId];
+                renderUnits(true);
+            }, durationMs);
+
+            unitChoreography[unitId] = {
+                type,
+                expiresAt: Date.now() + durationMs,
+                timerId
+            };
+        }
+
+        // =========================================================
+        // FIREBASE REALTIME DATABASE CONNECTION & SYNC
+        // =========================================================
+        function updateSyncIndicator(state, label) {
+            const dot = document.getElementById('syncDot');
+            const text = document.getElementById('syncStatusText');
+            const lamp = document.getElementById('arenaSyncLamp');
+
+            if (text && label) text.textContent = label;
+
+            if (state === 'online') {
+                if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-emerald-500';
+                if (lamp) lamp.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.95)] transition-all';
+            } else if (state === 'syncing') {
+                if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-amber-400 animate-pulse';
+                if (lamp) lamp.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse shadow-[0_0_8px_rgba(251,191,36,0.9)] transition-all';
+            } else {
+                if (dot) dot.className = 'inline-block w-2 h-2 rounded-full bg-red-500';
+                if (lamp) lamp.className = 'w-3 h-3 rounded-full bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.95)] transition-all';
+            }
+        }
+
+        function getStoredFirebaseConfig() {
+            if (typeof firebaseConfig !== 'undefined' && firebaseConfig && firebaseConfig.databaseURL) {
+                return firebaseConfig;
+            }
+            try {
+                const raw = localStorage.getItem(STORAGE_FIREBASE_CFG_KEY);
+                return raw ? JSON.parse(raw) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function parseFirebaseConfigInput(rawText) {
+            let cleaned = String(rawText || '').trim();
+            const firstBrace = cleaned.indexOf('{');
+            const lastBrace = cleaned.lastIndexOf('}');
+            if (firstBrace !== -1 && lastBrace !== -1) {
+                cleaned = cleaned.slice(firstBrace, lastBrace + 1);
+            }
+            // Ubah key JS tanpa tanda kutip menjadi JSON valid
+            cleaned = cleaned.replace(/([{,]\s*)([a-zA-Z0-9_]+)\s*:/g, '$1"$2":');
+            cleaned = cleaned.replace(/,\s*}/g, '}');
+            return JSON.parse(cleaned);
+        }
+
+        function openFirebaseConfigModal() {
+            const modal = document.getElementById('firebaseConfigModal');
+            const textarea = document.getElementById('firebaseConfigTextarea');
+            const existing = getStoredFirebaseConfig();
+            if (textarea && existing) {
+                textarea.value = JSON.stringify(existing, null, 2);
+            }
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeFirebaseConfigModal() {
+            const modal = document.getElementById('firebaseConfigModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function saveFirebaseConfig(e) {
+            e.preventDefault();
+            const textarea = document.getElementById('firebaseConfigTextarea');
+            try {
+                const cfg = parseFirebaseConfigInput(textarea.value);
+                if (!cfg.databaseURL) {
+                    showToast('Konfigurasi Tidak Lengkap', 'Pastikan objek firebaseConfig memiliki properti "databaseURL".', 'danger');
+                    return;
+                }
+                localStorage.setItem(STORAGE_FIREBASE_CFG_KEY, JSON.stringify(cfg));
+                closeFirebaseConfigModal();
+                showToast('Konfigurasi Disimpan', 'Menghubungkan ke Firebase Realtime Database...', 'info');
+                initFirebaseConnection(true);
+            } catch (err) {
+                showToast('Format Tidak Valid', 'Pastikan Anda menyalin objek {...} dari firebaseConfig dengan benar.', 'danger');
+            }
+        }
+
+        function initFirebaseConnection(forceReinit = false) {
+            const cfg = getStoredFirebaseConfig();
+            if (!cfg || !cfg.databaseURL || typeof firebase === 'undefined') {
+                isFirebaseReady = false;
+                updateSyncIndicator('offline', 'Mode Lokal (Klik Atur Firebase)');
+                if (units.length === 0) {
+                    seedDemoUnits(true);
+                }
+                return;
+            }
+
+            try {
+                updateSyncIndicator('syncing', 'Menghubungkan Firebase...');
+                if (firebase.apps.length === 0) {
+                    firebase.initializeApp(cfg);
+                } else if (forceReinit) {
+                    firebase.app().delete().then(() => {
+                        firebase.initializeApp(cfg);
+                        attachFirebaseListeners();
+                    });
+                    return;
+                }
+                attachFirebaseListeners();
+            } catch (err) {
+                console.error('Firebase init error:', err);
+                isFirebaseReady = false;
+                updateSyncIndicator('offline', 'Firebase Gagal Terhubung');
+            }
+        }
+
+        function attachFirebaseListeners() {
+            firebaseDb = firebase.database();
+
+            firebaseDb.ref('.info/connected').on('value', (snap) => {
+                if (snap.val() === true) {
+                    isFirebaseReady = true;
+                    updateSyncIndicator('online', 'Firebase Live Sync');
+                } else {
+                    updateSyncIndicator('offline', 'Koneksi Terputus (Offline)');
+                }
+            });
+
+            // Listener 1: Units
+            firebaseDb.ref('skawan_ps/units').on('value', (snap) => {
+                const val = snap.val();
+                if (val === null) {
+                    if (units.length > 0) {
+                        firebaseDb.ref('skawan_ps/units').set(units);
+                    }
+                    return;
+                }
+                const remoteUnits = Array.isArray(val) ? val.filter(Boolean) : Object.values(val);
+                isApplyingRemoteUpdate = true;
+                units = remoteUnits;
+                localStorage.setItem(STORAGE_UNITS_KEY, JSON.stringify(units));
+                isApplyingRemoteUpdate = false;
+                renderUnits(true);
+            });
+
+            // Listener 2: Recap Logs
+            firebaseDb.ref('skawan_ps/recapLogs').on('value', (snap) => {
+                const val = snap.val();
+                if (!val) return;
+                const parsedLogs = {};
+                Object.keys(val).forEach(dateKey => {
+                    const dayObj = val[dateKey];
+                    if (Array.isArray(dayObj)) {
+                        parsedLogs[dateKey] = dayObj.filter(Boolean);
+                    } else if (dayObj && typeof dayObj === 'object') {
+                        parsedLogs[dateKey] = Object.values(dayObj).sort((a, b) => String(b.id).localeCompare(String(a.id)));
+                    }
+                });
+                recapLogs = parsedLogs;
+                localStorage.setItem(STORAGE_RECAP_KEY, JSON.stringify(recapLogs));
+                if (!document.getElementById('recapModal').classList.contains('hidden')) {
+                    renderRecapModalContent();
+                }
+                if (currentViewMode === 'iso') {
+                    renderIsoArena(false);
+                }
+            });
+
+            // Listener 3: Saved Times
+            firebaseDb.ref('skawan_ps/savedTimes').on('value', (snap) => {
+                const val = snap.val();
+                savedTimes = val ? (Array.isArray(val) ? val.filter(Boolean) : Object.values(val)) : [];
+                localStorage.setItem(STORAGE_SAVED_TIMES_KEY, JSON.stringify(savedTimes));
+                updateSavedTimesBadge();
+                if (!document.getElementById('resumeSavedModal').classList.contains('hidden')) {
+                    renderSavedTimesList();
+                }
+                renderUnits(false);
+            });
+        }
+
+        function saveState(syncRemote = true) {
+            localStorage.setItem(STORAGE_UNITS_KEY, JSON.stringify(units));
+            localStorage.setItem(STORAGE_SAVED_TIMES_KEY, JSON.stringify(savedTimes));
+            updateSavedTimesBadge();
+
+            if (syncRemote && isFirebaseReady && firebaseDb && !isApplyingRemoteUpdate) {
+                firebaseDb.ref('skawan_ps/units').set(units).catch(() => {});
+                firebaseDb.ref('skawan_ps/savedTimes').set(savedTimes).catch(() => {});
+            }
+        }
+
+        function pushRecapToFirebase(dateKey, tx) {
+            if (isFirebaseReady && firebaseDb && tx && tx.id) {
+                firebaseDb.ref(`skawan_ps/recapLogs/${dateKey}/${tx.id}`).set(tx).catch(() => {});
+            }
+        }
+
+        function pushLocalDataToFirebase() {
+            if (!isFirebaseReady || !firebaseDb) {
+                showToast('Belum Terhubung', 'Simpan konfigurasi Firebase terlebih dahulu sebelum mengunggah data.', 'warning');
+                return;
+            }
+            firebaseDb.ref('skawan_ps/units').set(units);
+            firebaseDb.ref('skawan_ps/savedTimes').set(savedTimes);
+            Object.keys(recapLogs).forEach(dateKey => {
+                (recapLogs[dateKey] || []).forEach(tx => {
+                    if (tx && tx.id) {
+                        firebaseDb.ref(`skawan_ps/recapLogs/${dateKey}/${tx.id}`).set(tx);
+                    }
+                });
+            });
+            showToast('Berhasil Diunggah', 'Seluruh data lokal berhasil disinkronkan ke Firebase Cloud.', 'info');
+        }
+
+        // =========================================================
+        // AUDIO ALARM, WAKE LOCK & NOTIFIKASI SISTEM
+        // =========================================================
+        let audioCtx = null;
+        let keepAliveOsc = null;
+        let wakeLockSentinel = null;
+        let deferredInstallPrompt = null;
+        let lastOngoingNotifMinute = null;
+
+        function getAudioContext() {
+            if (!audioCtx) {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (AudioContextClass) {
+                    audioCtx = new AudioContextClass();
+                }
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function updateBackgroundKeepAlive(hasRunningUnits) {
+            try {
+                if (hasRunningUnits) {
+                    const ctx = getAudioContext();
+                    if (ctx && !keepAliveOsc) {
+                        const osc = ctx.createOscillator();
+                        const gain = ctx.createGain();
+                        osc.frequency.value = 30;
+                        gain.gain.value = 0.0001;
+                        osc.connect(gain);
+                        gain.connect(ctx.destination);
+                        osc.start();
+                        keepAliveOsc = { osc, gain };
+                    }
+                    if ('wakeLock' in navigator && !wakeLockSentinel) {
+                        navigator.wakeLock.request('screen').then(sentinel => {
+                            wakeLockSentinel = sentinel;
+                            sentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+                        }).catch(() => {});
+                    }
+                } else {
+                    if (keepAliveOsc) {
+                        try { keepAliveOsc.osc.stop(); keepAliveOsc.osc.disconnect(); } catch (e) {}
+                        keepAliveOsc = null;
+                    }
+                    if (wakeLockSentinel) {
+                        wakeLockSentinel.release().catch(() => {});
+                        wakeLockSentinel = null;
+                    }
+                }
+            } catch (e) {}
+        }
+
+        function playWarningBeep() {
+            try {
+                if ('vibrate' in navigator) {
+                    navigator.vibrate([250, 100, 250]);
+                }
+                const ctx = getAudioContext();
+                if (!ctx) return;
+                [880, 1046.5].forEach((freq, idx) => {
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    const startTime = ctx.currentTime + idx * 0.18;
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.35, startTime + 0.02);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.16);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.17);
+                });
+            } catch (e) {}
+        }
+
+        function testAlarmSound() {
+            playAlarmSound();
+            showToast('Uji Alarm & Getar', 'Suara sirine dan getaran bass sedang diuji.', 'info');
+        }
+
+        let alarmLoopInterval = null;
+
+        function playAlarmSound() {
+            try {
+                if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
+                    navigator.vibrate([600, 150, 600, 150, 800]);
+                }
+            } catch (e) {}
+
+            try {
+                const ctx = getAudioContext();
+                if (!ctx) return;
+
+                const notes = [880, 1108.73, 1318.51, 1760, 1318.51, 1760];
+                notes.forEach((freq, idx) => {
+                    const startTime = ctx.currentTime + idx * 0.2;
+
+                    const osc = ctx.createOscillator();
+                    const gain = ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(freq, startTime);
+                    gain.gain.setValueAtTime(0.001, startTime);
+                    gain.gain.exponentialRampToValueAtTime(0.75, startTime + 0.03);
+                    gain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.38);
+                    osc.connect(gain);
+                    gain.connect(ctx.destination);
+                    osc.start(startTime);
+                    osc.stop(startTime + 0.4);
+
+                    const bassOsc = ctx.createOscillator();
+                    const bassGain = ctx.createGain();
+                    bassOsc.type = 'triangle';
+                    bassOsc.frequency.setValueAtTime(75, startTime);
+                    bassGain.gain.setValueAtTime(0.001, startTime);
+                    bassGain.gain.exponentialRampToValueAtTime(0.95, startTime + 0.02);
+                    bassGain.gain.exponentialRampToValueAtTime(0.001, startTime + 0.35);
+                    bassOsc.connect(bassGain);
+                    bassGain.connect(ctx.destination);
+                    bassOsc.start(startTime);
+                    bassOsc.stop(startTime + 0.38);
+                });
+            } catch (e) {
+                console.warn('Audio alarm gagal diputar:', e);
+            }
+        }
+
+        function syncAlarmLoop(finishedUnits) {
+            if (finishedUnits && finishedUnits.length > 0 && isAdminLoggedIn) {
+                if (!alarmLoopInterval) {
+                    let repeatTick = 0;
+                    alarmLoopInterval = setInterval(() => {
+                        const stillFinished = units.filter(u => u.status === 'finished');
+                        if (stillFinished.length === 0 || !isAdminLoggedIn) {
+                            clearInterval(alarmLoopInterval);
+                            alarmLoopInterval = null;
+                            return;
+                        }
+                        playAlarmSound();
+                        repeatTick++;
+                        if (repeatTick % 2 === 0) {
+                            const names = stillFinished.map(u => u.name).join(', ');
+                            triggerSystemNotification(
+                                '⏰ WAKTU SEWA HABIS! (Ketuk untuk buka)',
+                                `Unit ${names} sudah habis! Segera Reset atau Tambah Waktu.`,
+                                'skawan-finished-loop',
+                                true
+                            );
+                        }
+                    }, 2500);
+                }
+            } else {
+                if (alarmLoopInterval) {
+                    clearInterval(alarmLoopInterval);
+                    alarmLoopInterval = null;
+                }
+            }
+        }
+
+        function triggerSystemNotification(title, body, tag = 'skawan-alert', requireInteraction = false) {
+            if (!isAdminLoggedIn) return;
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            const iconSvg = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B1736'/%3E%3Ccircle cx='64' cy='64' r='44' fill='%23DC2626'/%3E%3Ctext x='64' y='78' font-family='Arial,sans-serif' font-weight='bold' font-size='44' fill='%23FFFFFF' text-anchor='middle'%3EPS%3C/text%3E%3C/svg%3E";
+            const options = {
+                body: body,
+                icon: iconSvg,
+                badge: iconSvg,
+                tag: tag + '-' + (requireInteraction ? Date.now() : 'status'),
+                renotify: true,
+                requireInteraction: requireInteraction,
+                vibrate: [500, 150, 500, 150, 700],
+                silent: false
+            };
+            try {
+                const notif = new Notification(title, options);
+                notif.onclick = () => {
+                    window.focus();
+                    notif.close();
+                };
+            } catch (e) {}
+        }
+
+        function updateOngoingStatusNotification(runningUnits) {
+            if (!isAdminLoggedIn) return;
+            if (!('Notification' in window) || Notification.permission !== 'granted') return;
+            if (!runningUnits || runningUnits.length === 0) {
+                lastOngoingNotifMinute = null;
+                return;
+            }
+            const sorted = [...runningUnits].sort((a, b) => getUnitRemainingSeconds(a) - getUnitRemainingSeconds(b));
+            const topUnit = sorted[0];
+            const remMin = Math.ceil(getUnitRemainingSeconds(topUnit) / 60);
+
+            if (lastOngoingNotifMinute !== remMin) {
+                lastOngoingNotifMinute = remMin;
+                const summary = sorted.map(u => `${u.name}: ${Math.ceil(getUnitRemainingSeconds(u) / 60)} mnt`).join(' | ');
+                const iconSvg = "data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230B1736'/%3E%3Ccircle cx='64' cy='64' r='44' fill='%232563EB'/%3E%3Ctext x='64' y='78' font-family='Arial,sans-serif' font-weight='bold' font-size='44' fill='%23FFFFFF' text-anchor='middle'%3EPS%3C/text%3E%3C/svg%3E";
+                try {
+                    new Notification(`🎮 Skawan PS — Sisa ${remMin} Menit (${topUnit.name})`, {
+                        body: summary,
+                        icon: iconSvg,
+                        tag: 'skawan-ongoing-status',
+                        silent: true
+                    });
+                } catch (e) {}
+            }
+        }
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            e.preventDefault();
+            deferredInstallPrompt = e;
+            const btn = document.getElementById('installAppBtn');
+            if (btn) {
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            }
+        });
+
+        function triggerInstallApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt();
+                deferredInstallPrompt.userChoice.then(() => {
+                    deferredInstallPrompt = null;
+                    const btn = document.getElementById('installAppBtn');
+                    if (btn) btn.classList.add('hidden');
+                });
+            } else {
+                showToast(
+                    'Cara Install di HP',
+                    'Buka menu titik tiga (⋮) di pojok kanan atas Chrome, lalu pilih "Tambahkan ke layar utama" atau "Install App".',
+                    'info'
+                );
+            }
+        }
+
+        function updateNotifButtonUI() {
+            const btn = document.getElementById('notifPermBtn');
+            const label = document.getElementById('notifPermLabel');
+            if (!btn || !label) return;
+
+            if (!('Notification' in window)) {
+                label.textContent = 'Notif Tidak Didukung';
+                btn.className = 'text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1.5 rounded-lg flex items-center gap-1.5';
+                return;
+            }
+
+            if (Notification.permission === 'granted') {
+                label.textContent = 'Notif Aktif';
+                btn.className = 'text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5';
+            } else if (Notification.permission === 'denied') {
+                label.textContent = 'Notif Diblokir';
+                btn.className = 'text-xs font-semibold text-red-700 bg-red-50 border border-red-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5';
+            } else {
+                label.textContent = 'Aktifkan Notif';
+                btn.className = 'text-xs font-semibold text-amber-700 hover:bg-amber-100 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-lg transition flex items-center gap-1.5';
+            }
+        }
+
+        function requestSystemNotificationPermission(userInitiated = false) {
+            getAudioContext();
+            if (!('Notification' in window)) {
+                if (userInitiated) showToast('Info Browser', 'Browser ini tidak mendukung notifikasi sistem.', 'info');
+                return;
+            }
+            if (Notification.permission === 'granted') {
+                updateNotifButtonUI();
+                if (userInitiated) showToast('Notifikasi Aktif', 'Peringatan sisa waktu & alarm akan muncul di perangkat ini.', 'info');
+                return;
+            }
+            if (Notification.permission !== 'denied') {
+                Notification.requestPermission().then((perm) => {
+                    updateNotifButtonUI();
+                    if (perm === 'granted') {
+                        triggerSystemNotification('Skawan Playstation', 'Notifikasi latar belakang berhasil diaktifkan!', 'skawan-welcome');
+                        showToast('Berhasil Diaktifkan', 'Notifikasi tetap muncul meski browser di-minimize.', 'info');
+                    } else if (userInitiated) {
+                        showToast('Izin Ditolak', 'Aktifkan izin notifikasi di pengaturan browser agar alarm terlihat.', 'danger');
+                    }
+                });
+            } else if (userInitiated) {
+                showToast('Notifikasi Diblokir', 'Silakan buka Pengaturan Situs (ikon gembok di URL) lalu izinkan Notifikasi.', 'danger');
+            }
+        }
+
+        // =========================================================
+        // TIMER ENGINE (REAL-TIME TIMESTAMP)
+        // =========================================================
+        function getUnitRemainingSeconds(unit) {
+            if (unit.status === 'running' && unit.endTime) {
+                return Math.max(0, Math.ceil((unit.endTime - Date.now()) / 1000));
+            }
+            return Math.max(0, Number(unit.remainingSec) || 0);
+        }
+
+        function tickTimers() {
+            let needsRender = false;
+            let needsSave = false;
+            const runningUnits = [];
+            const finishedUnits = [];
+
+            const wallClockEl = document.getElementById('arenaWallClock');
+            if (wallClockEl) {
+                const now = new Date();
+                wallClockEl.textContent = `🕒 ${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+            }
+
+            units.forEach(unit => {
+                if (unit.status === 'finished') {
+                    finishedUnits.push(unit);
+                } else if (unit.status === 'running' && unit.endTime) {
+                    const rem = getUnitRemainingSeconds(unit);
+
+                    if (rem <= 300 && rem > 60 && !unit.warned5Min) {
+                        unit.warned5Min = true;
+                        needsSave = true;
+                        if (isAdminLoggedIn) {
+                            showToast('Waktu Hampir Habis!', `Unit ${unit.name} tersisa kurang dari 5 menit.`, 'warning');
+                        }
+                    }
+
+                    if (rem <= 120 && rem > 60 && !unit.warned2Min) {
+                        unit.warned2Min = true;
+                        needsSave = true;
+                        if (isAdminLoggedIn) {
+                            playWarningBeep();
+                            triggerSystemNotification('⚠️ Sisa 2 Menit!', `Unit ${unit.name} segera berakhir.`, `warn2-${unit.id}`, true);
+                        }
+                    }
+
+                    if (rem <= 60 && rem > 0 && !unit.warned1Min) {
+                        unit.warned1Min = true;
+                        needsSave = true;
+                        if (isAdminLoggedIn) {
+                            playWarningBeep();
+                            showToast('Sisa 1 Menit!', `Unit ${unit.name} akan habis dalam 1 menit!`, 'danger');
+                            triggerSystemNotification('🚨 Sisa 1 Menit!', `Unit ${unit.name} hampir habis!`, `warn1-${unit.id}`, true);
+                        }
+                    }
+
+                    if (rem <= 0) {
+                        unit.status = 'finished';
+                        unit.remainingSec = 0;
+                        unit.endTime = null;
+                        needsRender = true;
+                        needsSave = true;
+                        finishedUnits.push(unit);
+
+                        if (unitChoreography[unit.id] && unitChoreography[unit.id].timerId) {
+                            clearTimeout(unitChoreography[unit.id].timerId);
+                        }
+                        delete unitChoreography[unit.id];
+                        activeSpeechBubbles[unit.id] = "Waduh waktu habis!!";
+
+                        if (isAdminLoggedIn) {
+                            playAlarmSound();
+                            showToast('Waktu Sewa Habis!', `Unit ${unit.name} telah mencapai batas waktu.`, 'danger');
+                            triggerSystemNotification('⏰ WAKTU SEWA HABIS!', `Unit ${unit.name} telah selesai. Ketuk untuk Reset / Tambah Waktu.`, `fin-${unit.id}`, true);
+                        }
+
+                        if (!unit.recorded) {
+                            recordTransaction(unit, 0);
+                        }
+                    } else {
+                        runningUnits.push(unit);
+                        const timerEl = document.getElementById(`timer-${unit.id}`);
+                        if (timerEl) {
+                            timerEl.textContent = formatTimeHMS(rem);
+                        }
+                        const isoTimerEl = document.getElementById(`iso-timer-${unit.id}`);
+                        if (isoTimerEl) {
+                            isoTimerEl.textContent = formatTimeHMS(rem);
+                        }
+                        if (rem === 300 || rem === 120 || rem === 60) {
+                            needsRender = true;
+                        }
+                    }
+                }
+            });
+
+            updateBackgroundKeepAlive(runningUnits.length > 0 || finishedUnits.length > 0);
+            updateOngoingStatusNotification(runningUnits);
+            syncAlarmLoop(finishedUnits);
+
+            if (needsSave) {
+                saveState(true);
+            }
+            if (needsRender) {
+                renderUnits(false);
+            }
+        }
+
+        function triggerRandomArenaBanter() {
+            if (currentViewMode !== 'iso' || units.length === 0) return;
+
+            const activeUnits = units.filter(u => u.status !== 'idle' && !hasActiveChoreography(u.id));
+            if (activeUnits.length === 0) return;
+
+            const chosen = activeUnits[Math.floor(Math.random() * activeUnits.length)];
+            const rem = getUnitRemainingSeconds(chosen);
+            let pool = GAMER_BANTER.running;
+
+            if (chosen.status === 'finished') {
+                pool = GAMER_BANTER.finished;
+            } else if (chosen.status === 'paused') {
+                pool = GAMER_BANTER.paused;
+            } else if (rem <= 300) {
+                pool = GAMER_BANTER.urgent;
+            }
+
+            const quote = pool[Math.floor(Math.random() * pool.length)];
+            activeSpeechBubbles[chosen.id] = quote;
+
+            const opEl = document.getElementById('operatorSpeechText');
+            if (opEl) {
+                opEl.textContent = `"${OPERATOR_QUOTES[Math.floor(Math.random() * OPERATOR_QUOTES.length)]}"`;
+            }
+
+            renderIsoArena(false);
+        }
+
+        function recordTransaction(unit, remainingAtStopSec = null) {
+            if (unit.recorded) return;
+            unit.recorded = true;
+
+            const remSec = remainingAtStopSec !== null
+                ? Math.max(0, Math.floor(remainingAtStopSec))
+                : getUnitRemainingSeconds(unit);
+
+            const isResumed = Boolean(unit.isResumedSavedTime);
+            const finalPrice = isResumed ? 0 : (Number(unit.price) || 0);
+            const labelType = isResumed && unit.savedPlayerName
+                ? `${unit.type || 'PS5'} • Lanjutan Save: ${unit.savedPlayerName}`
+                : (unit.type || 'PS5');
+
+            const txId = `tx-${unit.id}-${unit.startedAt || Date.now()}`;
+            const tx = {
+                id: txId,
+                unitName: unit.name,
+                unitType: labelType,
+                durationSeconds: Number(unit.totalDurationSec) || 0,
+                remainingSeconds: remSec,
+                price: finalPrice,
+                finishedAt: formatTimeHMS(remSec),
+                startedAtTime: formatClockTime(unit.startedAt || Date.now())
+            };
+
+            if (!recapLogs[selectedDate]) {
+                recapLogs[selectedDate] = [];
+            }
+
+            if (!recapLogs[selectedDate].some(item => item.id === txId)) {
+                recapLogs[selectedDate].unshift(tx);
+                localStorage.setItem(STORAGE_RECAP_KEY, JSON.stringify(recapLogs));
+                pushRecapToFirebase(selectedDate, tx);
+            }
+        }
+
+        function renderUnits(force = false) {
+            if (currentViewMode === 'iso') {
+                renderIsoArena(force);
+            } else {
+                renderNormalUnits();
+            }
+        }
+
+        // =========================================================
+        // RENDERER 1: NORMAL BENTO LIST
+        // =========================================================
+        function renderNormalUnits() {
+            if (!unitsContainer) return;
+
+            if (!units || units.length === 0) {
+                unitsContainer.innerHTML = `
+                    <div class="bg-slate-50/90 border border-dashed border-slate-300 rounded-2xl p-8 text-center">
+                        <div class="w-12 h-12 rounded-2xl bg-brand-50 text-brand-600 flex items-center justify-center mx-auto mb-3">
+                            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/>
+                            </svg>
+                        </div>
+                        <h3 class="font-bold text-navy-900 text-sm">Belum Ada Unit PlayStation</h3>
+                        <p class="text-xs text-slate-500 mt-1 max-w-sm mx-auto">Tambahkan unit baru pada form di atas atau muat contoh unit default melalui menu ☰.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            unitsContainer.innerHTML = units.map(unit => {
+                const rem = getUnitRemainingSeconds(unit);
+                const isRunning = unit.status === 'running';
+                const isPaused = unit.status === 'paused';
+                const isFinished = unit.status === 'finished' || (isRunning && rem <= 0);
+                const isUrgent = (isRunning || isPaused) && rem > 0 && rem <= 300;
+                const isResumed = Boolean(unit.isResumedSavedTime);
+
+                let cardStyle = 'bg-white border-slate-200/80 hover:border-brand-300';
+                let timerColor = 'text-navy-900';
+                let badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600">Belum Mulai</span>`;
+
+                if (isFinished) {
+                    cardStyle = 'bg-red-50/90 border-red-300 animate-urgent';
+                    timerColor = 'text-red-600';
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-600 text-white">⏰ Waktu Habis!</span>`;
+                } else if (isUrgent) {
+                    cardStyle = 'bg-red-50/70 border-red-300 animate-urgent';
+                    timerColor = 'text-red-600';
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-100 text-red-700">🔔 Hampir Habis!</span>`;
+                } else if (isRunning) {
+                    cardStyle = 'bg-white border-brand-200 shadow-sm';
+                    timerColor = 'text-navy-900';
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-brand-50 text-brand-700">▶ Mulai: ${formatClockTime(unit.startedAt)}${isResumed && unit.savedPlayerName ? ` • ${escapeHtml(unit.savedPlayerName)}` : ''}</span>`;
+                } else if (isPaused) {
+                    cardStyle = 'bg-amber-50/40 border-amber-200';
+                    timerColor = 'text-amber-700';
+                    badgeHtml = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-800">⏸ Dijeda</span>`;
+                }
+
+                const displayTimer = (unit.status === 'idle' && rem === 0) ? '--:--:--' : formatTimeHMS(rem);
+                const isPS4 = String(unit.type).toUpperCase().includes('PS4') || String(unit.type).toUpperCase().includes('PS3');
+
+                const consoleIllustration = isPS4
+                    ? `<svg class="w-12 h-12 text-navy-900" viewBox="0 0 64 64" fill="none">
+                        <rect x="10" y="24" width="44" height="10" rx="2" fill="#1E293B"/>
+                        <rect x="12" y="35" width="40" height="7" rx="2" fill="#0F172A"/>
+                        <line x1="12" y1="34" x2="52" y2="34" stroke="#2563EB" stroke-width="2"/>
+                       </svg>`
+                    : `<svg class="w-12 h-12 text-navy-900" viewBox="0 0 64 64" fill="none">
+                        <path d="M24 10C24 10 21 32 23 54H29V12L24 10Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                        <path d="M40 10C40 10 43 32 41 54H35V12L40 10Z" fill="#F8FAFC" stroke="#CBD5E1" stroke-width="1.5"/>
+                        <rect x="28" y="13" width="8" height="40" rx="1.5" fill="#0B1736"/>
+                        <line x1="28.5" y1="15" x2="28.5" y2="35" stroke="#3B82F6" stroke-width="1.5"/>
+                        <line x1="35.5" y1="15" x2="35.5" y2="35" stroke="#3B82F6" stroke-width="1.5"/>
+                       </svg>`;
+
+                let actionButtons = '';
+                if (isRunning) {
+                    actionButtons = `
+                        <button onclick="openSaveTimeModal('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition active:scale-95">Save Waktu</button>
+                        <button onclick="pauseUnit('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition active:scale-95">Pause</button>
+                        <button onclick="finishUnitEarly('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95">Selesai</button>
+                        <button onclick="resetUnit('${unit.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">Reset</button>
+                    `;
+                } else if (isPaused) {
+                    actionButtons = `
+                        <button onclick="openSaveTimeModal('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold transition active:scale-95">Save Waktu</button>
+                        <button onclick="resumeUnit('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition active:scale-95">Lanjutkan</button>
+                        <button onclick="finishUnitEarly('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition active:scale-95">Selesai</button>
+                        <button onclick="resetUnit('${unit.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-semibold transition">Reset</button>
+                    `;
+                } else if (isFinished) {
+                    actionButtons = `
+                        <button onclick="openTimerModal('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold transition active:scale-95">Tambah Waktu</button>
+                        <button onclick="resetUnit('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold transition">Reset</button>
+                    `;
+                } else {
+                    const hasSaved = savedTimes && savedTimes.length > 0;
+                    actionButtons = `
+                        ${hasSaved ? `<button onclick="openResumeSavedModal('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-700 text-xs font-bold transition">Lanjut Save</button>` : ''}
+                        <button onclick="openTimerModal('${unit.id}')" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-navy-900 text-xs font-semibold transition">Set Durasi</button>
+                        <button onclick="startUnit('${unit.id}')" class="px-3.5 py-1.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-xs transition active:scale-95">Mulai</button>
+                    `;
+                }
+
+                const priceLabel = isResumed
+                    ? `<span class="font-extrabold text-sm text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">Lanjutan Save (Rp 0)</span>`
+                    : `<button onclick="openTimerModal('${unit.id}')" class="font-extrabold text-lg text-brand-700 hover:underline" title="Klik untuk atur durasi sewa">${formatRupiah(unit.price)}</button>`;
+
+                return `
+                    <div class="rounded-2xl border p-4 transition-all shadow-bento ${cardStyle}">
+                        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                            <div class="flex items-center gap-3.5 md:w-[30%]">
+                                <div class="w-14 h-14 rounded-2xl bg-slate-100/90 border border-slate-200/70 flex items-center justify-center shrink-0">
+                                    ${consoleIllustration}
+                                </div>
+                                <div class="min-w-0">
+                                    <h3 class="font-extrabold text-navy-900 text-base truncate">${escapeHtml(unit.name)}</h3>
+                                    <p class="text-xs text-slate-500 truncate">${escapeHtml(unit.type || 'PS5')}</p>
+                                </div>
+                            </div>
+
+                            <div class="flex flex-col items-start md:items-center justify-center md:border-x md:border-slate-200/70 md:px-6 md:w-[34%]">
+                                <div class="flex items-center gap-2">
+                                    <svg class="w-5 h-5 ${isFinished || isUrgent ? 'text-red-600' : 'text-navy-900'}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                                        <circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>
+                                    </svg>
+                                    <span id="timer-${unit.id}" class="font-mono text-2xl sm:text-[26px] font-bold tracking-tight ${timerColor}">${displayTimer}</span>
+                                </div>
+                                <div class="mt-1.5">
+                                    ${badgeHtml}
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between md:justify-end gap-3 md:w-[36%]">
+                                <div class="text-left md:text-right">
+                                    ${priceLabel}
+                                    <span class="block text-[10px] text-slate-400">Tarif: ${formatRupiah(unit.hourlyRate ?? unit.price)}/jam</span>
+                                    <div class="flex items-center gap-1.5 mt-1.5 flex-wrap md:justify-end">
+                                        ${actionButtons}
+                                    </div>
+                                </div>
+
+                                <button onclick="confirmDeleteUnit('${unit.id}')" class="w-10 h-10 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 flex items-center justify-center shrink-0 transition active:scale-95" title="Hapus Unit">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <polyline points="3 6 5 6 21 6"/>
+                                        <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                                    </svg>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // RENDERER 2: 2.5D ISOMETRIC GAMING LOUNGE ARENA
+        // =========================================================
+        function renderIsoArena(force = false) {
+            const grid = document.getElementById('isoStationsGrid');
+            if (!grid) return;
+
+            updateCustomerCrowdStatus();
+
+            const activeCount = units.filter(u => u.status === 'running' || u.status === 'paused' || u.status === 'finished').length;
+            const activeCountEl = document.getElementById('arenaActiveCount');
+            if (activeCountEl) activeCountEl.textContent = `${activeCount} / ${units.length}`;
+
+            const todayList = recapLogs[selectedDate] || [];
+            const todayRev = todayList.reduce((acc, item) => acc + (Number(item.price) || 0), 0);
+            const revEl = document.getElementById('arenaTodayRevenue');
+            if (revEl) revEl.textContent = formatRupiah(todayRev);
+
+            if (!force && Object.keys(unitChoreography).some(id => hasActiveChoreography(id))) {
+                return;
+            }
+
+            if (!units || units.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full bg-navy-950/60 border border-dashed border-blue-400/30 rounded-2xl p-10 text-center text-white">
+                        <p class="font-bold text-base">Arena 2.5D Masih Kosong</p>
+                        <p class="text-xs text-blue-200/70 mt-1">${isAdminLoggedIn ? 'Tambahkan unit PlayStation di form atas untuk memunculkan bilik gaming 2.5D.' : 'Belum ada data unit PlayStation yang ditampilkan.'}</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const avatarPalettes = [
+                { shirt: '#3B82F6', hair: '#1E293B', skin: '#FDBA74' },
+                { shirt: '#10B981', hair: '#451A03', skin: '#F59E0B' },
+                { shirt: '#8B5CF6', hair: '#0F172A', skin: '#FED7AA' },
+                { shirt: '#F97316', hair: '#3F2E21', skin: '#FDBA74' },
+                { shirt: '#EC4899', hair: '#1E1B4B', skin: '#FDE68A' },
+                { shirt: '#06B6D4', hair: '#27272A', skin: '#FDBA74' }
+            ];
+
+            grid.innerHTML = units.map((unit, index) => {
+                const rem = getUnitRemainingSeconds(unit);
+                const isRunning = unit.status === 'running';
+                const isPaused = unit.status === 'paused';
+                const isFinished = unit.status === 'finished' || (isRunning && rem <= 0);
+                const isUrgent = (isRunning || isPaused) && rem > 0 && rem <= 300;
+                const isResumed = Boolean(unit.isResumedSavedTime);
+                const palette = avatarPalettes[index % avatarPalettes.length];
+
+                const choreo = unitChoreography[unit.id];
+                const isChoreoActive = choreo && Date.now() < choreo.expiresAt;
+                const choreoType = isChoreoActive ? choreo.type : null;
+                const isSettingUp = (choreoType === 'enter_setup');
+
+                let statusLabel = 'Kosong / Ready';
+                let statusPillClass = 'bg-emerald-500 text-navy-950';
+                let boothBorder = 'border-blue-400/20 hover:border-blue-400/60 bg-navy-950/55';
+                let tvScreenFill = '#090D16';
+                let tvScreenClass = '';
+                let charAnimClass = '';
+
+                if (isFinished) {
+                    statusLabel = 'Selesai / Habis';
+                    statusPillClass = 'bg-red-600 text-white animate-pulse';
+                    boothBorder = 'border-red-500/80 bg-red-950/45 shadow-lg shadow-red-900/30';
+                    tvScreenFill = '#090D16';
+                    charAnimClass = 'char-vibrate';
+                } else if (isUrgent) {
+                    statusLabel = 'Segera Selesai';
+                    statusPillClass = 'bg-amber-500 text-navy-950 animate-pulse';
+                    boothBorder = 'border-amber-400/70 bg-amber-950/35';
+                    tvScreenFill = '#38BDF8';
+                    tvScreenClass = 'tv-screen-active';
+                    charAnimClass = 'char-playing';
+                } else if (isRunning) {
+                    statusLabel = isAdminLoggedIn
+                        ? (isResumed && unit.savedPlayerName ? escapeHtml(unit.savedPlayerName) : 'Main PS')
+                        : 'Sedang Main';
+                    statusPillClass = 'bg-amber-400 text-navy-950';
+                    boothBorder = 'border-emerald-400/45 bg-navy-900/75 shadow-lg shadow-blue-950/50';
+                    tvScreenFill = '#38BDF8';
+                    tvScreenClass = isSettingUp ? 'anim-tv-turn-on' : 'tv-screen-active';
+                    charAnimClass = isSettingUp ? 'anim-customer-enter' : 'char-playing';
+                } else if (isPaused) {
+                    statusLabel = 'Istirahat (Pause)';
+                    statusPillClass = 'bg-amber-300 text-navy-950';
+                    boothBorder = 'border-amber-300/40 bg-navy-900/60';
+                    tvScreenFill = '#1E3A8A';
+                }
+
+                if (choreoType === 'leave') {
+                    charAnimClass = 'anim-customer-leave';
+                }
+
+                const displayTimer = (unit.status === 'idle' && rem === 0) ? '--:--:--' : formatTimeHMS(rem);
+                const speechText = activeSpeechBubbles[unit.id];
+
+                const loveEmojiHtml = (choreoType === 'love') ? `
+                    <div class="anim-love-emoji absolute top-8 left-1/2 -translate-x-1/2 z-40 pointer-events-none select-none flex flex-col items-center">
+                        <span class="text-3xl drop-shadow-[0_4px_12px_rgba(244,63,94,0.8)]">❤️</span>
+                        <span class="bg-rose-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full shadow-md mt-0.5">+ Waktu!</span>
+                    </div>
+                ` : '';
+
+                const speechBubbleHtml = (speechText && choreoType !== 'love') ? `
+                    <div class="speech-bubble-anim absolute -top-6 left-1/2 -translate-x-1/2 z-30 bg-white text-navy-950 text-[11px] font-bold px-3 py-1.5 rounded-2xl shadow-xl whitespace-nowrap border border-slate-200 pointer-events-none">
+                        ${escapeHtml(speechText)}
+                        <div class="w-2.5 h-2.5 bg-white rotate-45 absolute -bottom-1 left-1/2 -translate-x-1/2 border-r border-b border-slate-200"></div>
+                    </div>
+                ` : '';
+
+                let quickControls = '';
+                if (isAdminLoggedIn) {
+                    if (isRunning) {
+                        quickControls = `
+                            <button onclick="openSaveTimeModal('${unit.id}')" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold transition">Save</button>
+                            <button onclick="pauseUnit('${unit.id}')" class="px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[10px] font-bold transition">Pause</button>
+                            <button onclick="finishUnitEarly('${unit.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">Selesai</button>
+                            <button onclick="resetUnit('${unit.id}')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-semibold transition">Reset</button>
+                        `;
+                    } else if (isPaused) {
+                        quickControls = `
+                            <button onclick="openSaveTimeModal('${unit.id}')" class="px-2 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[10px] font-bold transition">Save</button>
+                            <button onclick="resumeUnit('${unit.id}')" class="px-2 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[10px] font-bold transition">Lanjut</button>
+                            <button onclick="finishUnitEarly('${unit.id}')" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-bold transition">Selesai</button>
+                            <button onclick="resetUnit('${unit.id}')" class="px-2 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-slate-200 text-[10px] font-semibold transition">Reset</button>
+                        `;
+                    } else if (isFinished) {
+                        quickControls = `
+                            <button onclick="openTimerModal('${unit.id}')" class="px-2.5 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-bold transition">+ Waktu</button>
+                            <button onclick="resetUnit('${unit.id}')" class="px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white text-[11px] font-bold transition">Reset</button>
+                        `;
+                    } else {
+                        const hasSaved = savedTimes && savedTimes.length > 0;
+                        quickControls = `
+                            ${hasSaved ? `<button onclick="openResumeSavedModal('${unit.id}')" class="px-2 py-1 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white text-[10px] font-bold transition">Save</button>` : ''}
+                            <button onclick="openTimerModal('${unit.id}')" class="px-2.5 py-1 rounded-lg bg-white/10 hover:bg-white/20 text-blue-100 text-[11px] font-semibold transition">Durasi</button>
+                            <button onclick="startUnit('${unit.id}')" class="px-3 py-1 rounded-lg bg-brand-600 hover:bg-brand-500 text-white text-[11px] font-bold shadow-sm transition">Mulai</button>
+                        `;
+                    }
+                } else {
+                    quickControls = `
+                        <span class="px-2.5 py-1 rounded-lg text-[10px] font-bold ${unit.status === 'idle' ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/30' : 'bg-white/10 text-blue-200'}">
+                            ${unit.status === 'idle' ? 'Siap Dipakai' : 'Terisi'}
+                        </span>
+                    `;
+                }
+
+                const operatorSetupSvg = isSettingUp ? `
+                    <g class="anim-operator-enter">
+                        <path d="M56 105 C56 91, 74 91, 74 105 L76 116 L54 116 Z" fill="#1D4ED8"/>
+                        <circle cx="65" cy="83" r="9" fill="#FDBA74"/>
+                        <path d="M56 81 C56 72, 74 72, 74 81 Z" fill="#0F172A"/>
+                        <rect x="46" y="96" width="10" height="4" rx="2" fill="#38BDF8" transform="rotate(-25 46 96)"/>
+                    </g>
+                ` : '';
+
+                const showCustomer = (unit.status !== 'idle') || (choreoType === 'leave');
+                const customerSvg = showCustomer ? `
+                    <polygon points="95,126 125,112 145,122 115,136" fill="#1E293B"/>
+                    <polygon points="115,136 145,122 145,138 115,152" fill="#0F172A"/>
+                    <g class="${charAnimClass}">
+                        <path d="M104 118 C104 103, 126 103, 126 118 L128 130 L102 130 Z" fill="${palette.shirt}"/>
+                        <circle cx="115" cy="94" r="11" fill="${palette.skin}"/>
+                        <path d="M104 92 C104 81, 126 81, 126 92 C122 87, 108 87, 104 92 Z" fill="${palette.hair}"/>
+                        <circle cx="109" cy="94" r="1.5" fill="#0F172A"/>
+                        <circle cx="114" cy="95" r="1.5" fill="#0F172A"/>
+                        <rect x="96" y="114" width="12" height="6" rx="3" fill="#F8FAFC" transform="rotate(-18 96 114)"/>
+                    </g>
+                ` : `
+                    <g opacity="0.85">
+                        <polygon points="98,128 128,114 148,124 118,138" fill="#334155"/>
+                        <polygon points="118,138 148,124 148,139 118,153" fill="#1E293B"/>
+                    </g>
+                `;
+
+                return `
+                    <div class="relative rounded-2xl border p-3.5 transition-all flex flex-col justify-between ${boothBorder}">
+                        ${loveEmojiHtml}
+                        ${speechBubbleHtml}
+
+                        <div class="flex items-center justify-between gap-2 z-20 mb-1">
+                            <div class="iso-pill-badge rounded-full pl-2.5 pr-1 py-1 inline-flex items-center gap-2 max-w-full">
+                                <span class="text-white text-xs font-extrabold truncate">${escapeHtml(unit.name)}</span>
+                                <span class="text-[10px] font-black px-2 py-0.5 rounded-full shrink-0 ${statusPillClass}">
+                                    ${statusLabel}
+                                </span>
+                            </div>
+
+                            ${isAdminLoggedIn ? `
+                                <button onclick="confirmDeleteUnit('${unit.id}')" class="p-1.5 rounded-lg bg-red-500/15 hover:bg-red-500/30 text-red-300 transition shrink-0" title="Hapus Unit">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                        <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                                    </svg>
+                                </button>
+                            ` : `<span class="text-[10px] font-bold text-blue-300/80 px-2 py-0.5 rounded-md bg-white/5">${escapeHtml(unit.type || 'PS5')}</span>`}
+                        </div>
+
+                        <div ${isAdminLoggedIn ? `onclick="openTimerModal('${unit.id}')"` : ''} class="${isAdminLoggedIn ? 'cursor-pointer group' : ''} relative flex items-center justify-center my-1" ${isAdminLoggedIn ? 'title="Klik untuk atur/ganti durasi"' : ''}>
+                            <svg class="w-full max-w-[210px] h-[145px] overflow-visible transition-transform duration-300 ${isAdminLoggedIn ? 'group-hover:scale-105' : ''}" viewBox="0 0 180 160" fill="none">
+                                <polygon points="90,152 18,116 90,80 162,116" fill="rgba(37, 99, 235, 0.14)" stroke="rgba(96, 165, 250, 0.35)" stroke-width="1.5"/>
+                                <polygon points="32,96 76,74 98,85 54,107" fill="#EAB308"/>
+                                <polygon points="32,96 54,107 54,124 32,113" fill="#CA8A04"/>
+                                <polygon points="98,85 54,107 54,124 98,102" fill="#A16207"/>
+
+                                <polygon points="42,52 84,31 84,68 42,89" fill="#0F172A" stroke="#334155" stroke-width="2"/>
+                                <polygon points="46,55 80,38 80,64 46,81" fill="#090D16"/>
+                                <polygon points="46,55 80,38 80,64 46,81" fill="${tvScreenFill}" class="${tvScreenClass}"/>
+                                <circle cx="46" cy="84" r="1.8" fill="${isRunning ? '#22C55E' : '#EF4444'}" class="${isSettingUp ? 'anim-tv-turn-on' : ''}"/>
+
+                                ${isRunning ? `<polygon points="80,38 125,85 110,115 80,64" fill="url(#tvLightGrad-${unit.id})" opacity="0.28" class="${isSettingUp ? 'anim-tv-turn-on' : ''}"/>` : ''}
+
+                                <polygon points="78,72 86,68 91,71 83,75" fill="#F8FAFC"/>
+                                <line x1="80" y1="71" x2="87" y2="68" stroke="${isRunning ? '#3B82F6' : '#64748B'}" stroke-width="1.5"/>
+
+                                ${operatorSetupSvg}
+                                ${customerSvg}
+
+                                <defs>
+                                    <linearGradient id="tvLightGrad-${unit.id}" x1="0" y1="0" x2="1" y2="1">
+                                        <stop offset="0%" stop-color="#38BDF8"/>
+                                        <stop offset="100%" stop-color="#38BDF8" stop-opacity="0"/>
+                                    </linearGradient>
+                                </defs>
+                            </svg>
+                        </div>
+
+                        <div class="bg-navy-950/85 border border-white/10 rounded-xl px-3 py-2 flex items-center justify-between gap-2 z-20">
+                            <div>
+                                <div id="iso-timer-${unit.id}" class="font-mono text-sm sm:text-base font-extrabold tracking-tight ${isFinished || isUrgent ? 'text-red-400' : 'text-white'}">
+                                    ${displayTimer}
+                                </div>
+                                <div class="text-[11px] font-bold text-blue-300">
+                                    ${isAdminLoggedIn
+                                        ? `${isResumed ? 'Lanjutan Save (Rp 0)' : formatRupiah(unit.price)} <span class="text-slate-400 font-normal">• ${formatRupiah(unit.hourlyRate ?? unit.price)}/jam</span>`
+                                        : `Tarif: ${formatRupiah(unit.hourlyRate ?? unit.price)} / jam`
+                                    }
+                                </div>
+                            </div>
+
+                            <div class="flex items-center gap-1 flex-wrap justify-end">
+                                ${quickControls}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // =========================================================
+        // UNIT CRUD & TIMER CONTROLS (KHUSUS ADMIN)
+        // =========================================================
+        function handleAddUnit(e) {
+            e.preventDefault();
+            if (!isAdminLoggedIn) return;
+
+            const nameEl = document.getElementById('unitNameInput');
+            const typeEl = document.getElementById('unitTypeInput');
+            const priceEl = document.getElementById('unitPriceInput');
+
+            const name = nameEl.value.trim();
+            const type = typeEl.value.trim() || 'PS5';
+            const rate = Math.max(0, Number(priceEl.value) || 0);
+            if (!name) return;
+
+            const newUnit = {
+                id: 'unit-' + Date.now(),
+                name,
+                type,
+                price: rate,
+                hourlyRate: rate,
+                status: 'idle',
+                totalDurationSec: 3600,
+                remainingSec: 0,
+                startedAt: null,
+                endTime: null,
+                warned5Min: false,
+                warned2Min: false,
+                warned1Min: false,
+                recorded: false,
+                isResumedSavedTime: false,
+                savedPlayerName: ''
+            };
+
+            units.push(newUnit);
+            saveState(true);
+            renderUnits(true);
+            resetAddForm();
+            showToast('Unit Ditambahkan', `${name} (${formatRupiah(rate)}/jam) siap digunakan.`, 'info');
+        }
+
+        function resetAddForm() {
+            const form = document.getElementById('addUnitForm');
+            if (form) form.reset();
+            const typeEl = document.getElementById('unitTypeInput');
+            if (typeEl) typeEl.value = 'PS5';
+        }
+
+        function startUnit(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit) return;
+
+            getAudioContext();
+            const dur = unit.remainingSec > 0 ? unit.remainingSec : (unit.totalDurationSec || 3600);
+            unit.totalDurationSec = dur;
+            unit.remainingSec = dur;
+            unit.status = 'running';
+            unit.startedAt = Date.now();
+            unit.endTime = Date.now() + dur * 1000;
+            unit.warned5Min = false;
+            unit.warned2Min = false;
+            unit.warned1Min = false;
+            unit.recorded = false;
+
+            triggerUnitChoreography(unitId, 'enter_setup', 3600);
+            activeSpeechBubbles[unitId] = "Gas main! 🔥";
+            saveState(true);
+            renderUnits(true);
+            showToast('Sesi Dimulai', `${unit.name} berjalan (${formatTimeHMS(dur)}).`, 'info');
+        }
+
+        function pauseUnit(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit || unit.status !== 'running') return;
+
+            const rem = getUnitRemainingSeconds(unit);
+            unit.remainingSec = rem;
+            unit.endTime = null;
+            unit.status = 'paused';
+            activeSpeechBubbles[unitId] = "Istirahat sebentar...";
+            saveState(true);
+            renderUnits(true);
+        }
+
+        function resumeUnit(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit || unit.status !== 'paused') return;
+
+            getAudioContext();
+            const rem = Math.max(1, Number(unit.remainingSec) || 0);
+            unit.status = 'running';
+            unit.endTime = Date.now() + rem * 1000;
+            activeSpeechBubbles[unitId] = "Lanjut main lagi!";
+            saveState(true);
+            renderUnits(true);
+        }
+
+        function finishUnitEarly(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit) return;
+
+            const rem = getUnitRemainingSeconds(unit);
+            if (!unit.recorded) {
+                recordTransaction(unit, rem);
+            }
+
+            unit.status = 'idle';
+            unit.remainingSec = 0;
+            unit.endTime = null;
+            unit.startedAt = null;
+            unit.warned5Min = false;
+            unit.warned2Min = false;
+            unit.warned1Min = false;
+            unit.recorded = false;
+            unit.isResumedSavedTime = false;
+            unit.savedPlayerName = '';
+            unit.price = Number(unit.hourlyRate) || Number(unit.price) || 0;
+
+            triggerUnitChoreography(unitId, 'leave', 1400);
+            activeSpeechBubbles[unitId] = "Terima kasih sudah main!";
+            saveState(true);
+            renderUnits(true);
+            showToast('Sesi Selesai', `Transaksi ${unit.name} dicatat ke rekap.`, 'info');
+        }
+
+        function resetUnit(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit) return;
+
+            if (unit.status === 'finished' && !unit.recorded) {
+                recordTransaction(unit, 0);
+            }
+
+            unit.status = 'idle';
+            unit.remainingSec = 0;
+            unit.totalDurationSec = 3600;
+            unit.endTime = null;
+            unit.startedAt = null;
+            unit.warned5Min = false;
+            unit.warned2Min = false;
+            unit.warned1Min = false;
+            unit.recorded = false;
+            unit.isResumedSavedTime = false;
+            unit.savedPlayerName = '';
+            unit.price = Number(unit.hourlyRate) || Number(unit.price) || 0;
+
+            triggerUnitChoreography(unitId, 'leave', 1400);
+            delete activeSpeechBubbles[unitId];
+            saveState(true);
+            renderUnits(true);
+        }
+
+        let pendingDeleteUnitId = null;
+
+        function confirmDeleteUnit(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit) return;
+            pendingDeleteUnitId = unitId;
+
+            document.getElementById('confirmTitle').textContent = 'Hapus Unit?';
+            document.getElementById('confirmMessage').textContent = `Unit "${unit.name}" akan dihapus permanen dari daftar.`;
+            const yesBtn = document.getElementById('confirmYesBtn');
+            yesBtn.onclick = () => {
+                units = units.filter(u => u.id !== pendingDeleteUnitId);
+                saveState(true);
+                renderUnits(true);
+                closeConfirmModal();
+                showToast('Unit Dihapus', `${unit.name} berhasil dihapus.`, 'info');
+            };
+
+            const modal = document.getElementById('confirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            pendingDeleteUnitId = null;
+        }
+
+        // =========================================================
+        // MODAL DURASI TIMER
+        // =========================================================
+        function openTimerModal(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit) return;
+
+            editingUnitId = unitId;
+            document.getElementById('timerModalTitle').textContent = unit.status === 'finished' ? 'Tambah Waktu Sewa' : 'Atur Durasi Rental';
+            document.getElementById('timerModalSubtitle').textContent = `${unit.name} (${unit.type || 'PS5'})`;
+
+            const rate = Number(unit.hourlyRate) || Number(unit.price) || 0;
+            document.getElementById('modalHourlyRateText').textContent = `${formatRupiah(rate)} / jam`;
+
+            const baseSec = (unit.status === 'running' || unit.status === 'paused')
+                ? getUnitRemainingSeconds(unit)
+                : (unit.remainingSec > 0 ? unit.remainingSec : 3600);
+
+            const h = Math.floor(baseSec / 3600);
+            const m = Math.floor((baseSec % 3600) / 60);
+            const s = baseSec % 60;
+
+            document.getElementById('inputHours').value = h;
+            document.getElementById('inputMinutes').value = m;
+            document.getElementById('inputSeconds').value = s;
+
+            updateModalPricePreview();
+
+            const modal = document.getElementById('timerModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeTimerModal() {
+            const modal = document.getElementById('timerModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            editingUnitId = null;
+        }
+
+        function applyPresetDuration(h, m, s) {
+            document.getElementById('inputHours').value = h;
+            document.getElementById('inputMinutes').value = m;
+            document.getElementById('inputSeconds').value = s;
+            updateModalPricePreview();
+        }
+
+        function updateModalPricePreview() {
+            const unit = units.find(u => u.id === editingUnitId);
+            if (!unit) return;
+            const h = Math.max(0, parseInt(document.getElementById('inputHours').value, 10) || 0);
+            const m = Math.max(0, parseInt(document.getElementById('inputMinutes').value, 10) || 0);
+            const s = Math.max(0, parseInt(document.getElementById('inputSeconds').value, 10) || 0);
+            const totalSec = h * 3600 + m * 60 + s;
+            const rate = Number(unit.hourlyRate) || Number(unit.price) || 0;
+            const estPrice = calculateRoundedRentalPrice(rate, totalSec);
+            document.getElementById('modalCalculatedPrice').textContent = formatRupiah(estPrice);
+        }
+
+        ['inputHours', 'inputMinutes', 'inputSeconds'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('input', updateModalPricePreview);
+        });
+
+        function saveTimerDuration(e) {
+            e.preventDefault();
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === editingUnitId);
+            if (!unit) return;
+
+            getAudioContext();
+            const h = Math.max(0, parseInt(document.getElementById('inputHours').value, 10) || 0);
+            const m = Math.max(0, parseInt(document.getElementById('inputMinutes').value, 10) || 0);
+            const s = Math.max(0, parseInt(document.getElementById('inputSeconds').value, 10) || 0);
+            const totalSec = h * 3600 + m * 60 + s;
+
+            if (totalSec <= 0) {
+                showToast('Durasi Kosong', 'Masukkan durasi minimal 1 detik.', 'warning');
+                return;
+            }
+
+            const rate = Number(unit.hourlyRate) || Number(unit.price) || 0;
+            const calcPrice = calculateRoundedRentalPrice(rate, totalSec);
+            const wasRunning = (unit.status === 'running');
+            const wasFinished = (unit.status === 'finished');
+
+            // Jika sebelumnya sudah selesai dan belum tercatat, catat dulu transaksi lamanya
+            if (wasFinished && !unit.recorded) {
+                recordTransaction(unit, 0);
+            }
+
+            if (wasRunning) {
+                // Jika sedang berjalan, tambahkan durasi baru ke sisa waktu yang masih aktif
+                const currentRem = getUnitRemainingSeconds(unit);
+                const newTotalRem = currentRem + totalSec;
+                unit.totalDurationSec = (Number(unit.totalDurationSec) || 0) + totalSec;
+                unit.remainingSec = newTotalRem;
+                unit.price = (Number(unit.price) || 0) + calcPrice;
+                unit.endTime = Date.now() + newTotalRem * 1000;
+                unit.warned5Min = false;
+                unit.warned2Min = false;
+                unit.warned1Min = false;
+                triggerUnitChoreography(unit.id, 'love', 2500);
+            } else {
+                unit.totalDurationSec = totalSec;
+                unit.remainingSec = totalSec;
+                unit.price = calcPrice;
+                unit.isResumedSavedTime = false;
+                unit.savedPlayerName = '';
+                unit.warned5Min = false;
+                unit.warned2Min = false;
+                unit.warned1Min = false;
+                unit.recorded = false;
+
+                if (wasFinished) {
+                    unit.status = 'running';
+                    unit.startedAt = Date.now();
+                    unit.endTime = Date.now() + totalSec * 1000;
+                    triggerUnitChoreography(unit.id, 'love', 2500);
+                } else if (unit.status === 'paused') {
+                    unit.endTime = null;
+                } else {
+                    unit.status = 'idle';
+                    unit.endTime = null;
+                }
+            }
+
+            saveState(true);
+            renderUnits(true);
+            closeTimerModal();
+            showToast('Durasi Diterapkan', `${unit.name}: ${formatTimeHMS(unit.remainingSec)} (${formatRupiah(unit.price)}).`, 'info');
+        }
+
+        // =========================================================
+        // SAVE WAKTU PEMAIN & LANJUTKAN WAKTU TERSIMPAN
+        // =========================================================
+        function updateSavedTimesBadge() {
+            const badge = document.getElementById('savedTimeCountBadge');
+            if (badge) {
+                badge.textContent = String((savedTimes || []).length);
+            }
+        }
+
+        function openSaveTimeModal(unitId) {
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === unitId);
+            if (!unit) return;
+
+            const rem = getUnitRemainingSeconds(unit);
+            if (rem <= 0) {
+                showToast('Waktu Habis', 'Sisa waktu sudah 00:00:00, tidak bisa disimpan.', 'warning');
+                return;
+            }
+
+            savingUnitId = unitId;
+            document.getElementById('saveTimeUnitLabel').textContent = `${unit.name} (${unit.type || 'PS5'})`;
+            document.getElementById('saveTimePreviewHMS').textContent = formatTimeHMS(rem);
+            const nameInput = document.getElementById('savePlayerNameInput');
+            nameInput.value = unit.savedPlayerName || '';
+
+            const modal = document.getElementById('saveTimeModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => nameInput.focus(), 60);
+        }
+
+        function closeSaveTimeModal() {
+            const modal = document.getElementById('saveTimeModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            savingUnitId = null;
+        }
+
+        function confirmSavePlayerTime(e) {
+            e.preventDefault();
+            if (!isAdminLoggedIn) return;
+            const unit = units.find(u => u.id === savingUnitId);
+            if (!unit) return;
+
+            const playerName = document.getElementById('savePlayerNameInput').value.trim();
+            if (!playerName) return;
+
+            const rem = getUnitRemainingSeconds(unit);
+            if (rem <= 0) {
+                closeSaveTimeModal();
+                return;
+            }
+
+            // Catat transaksi awal sekali saja jika sesi ini belum tercatat
+            if (!unit.recorded) {
+                recordTransaction(unit, rem);
+            }
+
+            const savedEntry = {
+                id: 'save-' + Date.now(),
+                playerName,
+                sourceUnitName: unit.name,
+                unitType: unit.type || 'PS5',
+                remainingSec: rem,
+                originalPrice: Number(unit.price) || 0,
+                hourlyRate: Number(unit.hourlyRate) || Number(unit.price) || 0,
+                savedAt: formatClockTime(Date.now()) + ' (' + selectedDate + ')'
+            };
+
+            savedTimes.unshift(savedEntry);
+
+            // Kosongkan unit agar siap digunakan pemain lain
+            unit.status = 'idle';
+            unit.remainingSec = 0;
+            unit.totalDurationSec = 3600;
+            unit.endTime = null;
+            unit.startedAt = null;
+            unit.warned5Min = false;
+            unit.warned2Min = false;
+            unit.warned1Min = false;
+            unit.recorded = false;
+            unit.isResumedSavedTime = false;
+            unit.savedPlayerName = '';
+            unit.price = Number(unit.hourlyRate) || Number(unit.price) || 0;
+
+            triggerUnitChoreography(unit.id, 'leave', 1400);
+            delete activeSpeechBubbles[unit.id];
+            saveState(true);
+            renderUnits(true);
+            closeSaveTimeModal();
+            showToast('Waktu Tersimpan', `Sisa ${formatTimeHMS(rem)} atas nama "${playerName}" disimpan ke cloud.`, 'info');
+        }
+
+        function openResumeSavedModal(preselectedUnitId = null) {
+            if (!isAdminLoggedIn) return;
+            const select = document.getElementById('resumeTargetUnitSelect');
+            const idleUnits = units.filter(u => u.status === 'idle');
+
+            if (idleUnits.length === 0) {
+                select.innerHTML = `<option value="">-- Semua unit sedang terpakai --</option>`;
+            } else {
+                select.innerHTML = idleUnits.map(u => `
+                    <option value="${u.id}" ${u.id === preselectedUnitId ? 'selected' : ''}>
+                        ${escapeHtml(u.name)} (${escapeHtml(u.type || 'PS5')})
+                    </option>
+                `).join('');
+            }
+
+            renderSavedTimesList();
+
+            const modal = document.getElementById('resumeSavedModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResumeSavedModal() {
+            const modal = document.getElementById('resumeSavedModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function renderSavedTimesList() {
+            const container = document.getElementById('savedTimesListContainer');
+            if (!container) return;
+
+            if (!savedTimes || savedTimes.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center py-8 text-slate-400 text-xs bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                        Belum ada sisa waktu pemain yang tersimpan.
+                    </div>
+                `;
+                return;
+            }
+
+            container.innerHTML = savedTimes.map(item => `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3.5 flex items-center justify-between gap-3 shadow-xs">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="font-extrabold text-sm text-navy-900 truncate">${escapeHtml(item.playerName)}</span>
+                            <span class="font-mono text-xs font-extrabold bg-emerald-100 text-emerald-800 px-2 py-0.5 rounded-lg">
+                                ${formatTimeHMS(item.remainingSec)}
+                            </span>
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1">
+                            Asal: ${escapeHtml(item.sourceUnitName)} • Disimpan: ${escapeHtml(item.savedAt || '-')}
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="applySavedPlayerTime('${item.id}')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition active:scale-95">
+                            Lanjutkan
+                        </button>
+                        <button onclick="deleteSavedPlayerTime('${item.id}')" class="p-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-600 transition" title="Hapus Data Save">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                <polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function applySavedPlayerTime(savedId) {
+            if (!isAdminLoggedIn) return;
+            const targetUnitId = document.getElementById('resumeTargetUnitSelect').value;
+            if (!targetUnitId) {
+                showToast('Tidak Ada Unit Kosong', 'Kosongkan atau reset salah satu unit terlebih dahulu.', 'warning');
+                return;
+            }
+
+            const unit = units.find(u => u.id === targetUnitId);
+            const savedIdx = savedTimes.findIndex(s => s.id === savedId);
+            if (!unit || savedIdx === -1) return;
+
+            const savedItem = savedTimes[savedIdx];
+            const rem = Math.max(1, Number(savedItem.remainingSec) || 0);
+
+            getAudioContext();
+            unit.totalDurationSec = rem;
+            unit.remainingSec = rem;
+            unit.price = 0; // Anti-dobel nominal di rekap
+            unit.isResumedSavedTime = true;
+            unit.savedPlayerName = savedItem.playerName;
+            unit.status = 'running';
+            unit.startedAt = Date.now();
+            unit.endTime = Date.now() + rem * 1000;
+            unit.warned5Min = false;
+            unit.warned2Min = false;
+            unit.warned1Min = false;
+            unit.recorded = false;
+
+            savedTimes.splice(savedIdx, 1);
+
+            triggerUnitChoreography(unit.id, 'enter_setup', 3600);
+            activeSpeechBubbles[unit.id] = `Lanjut main (${savedItem.playerName})!`;
+            saveState(true);
+            renderUnits(true);
+            closeResumeSavedModal();
+            showToast('Waktu Dilanjutkan', `${savedItem.playerName} lanjut di ${unit.name} (${formatTimeHMS(rem)}).`, 'info');
+        }
+
+        function deleteSavedPlayerTime(savedId) {
+            if (!isAdminLoggedIn) return;
+            savedTimes = savedTimes.filter(s => s.id !== savedId);
+            saveState(true);
+            renderSavedTimesList();
+            showToast('Dihapus', 'Data waktu tersimpan dihapus.', 'info');
+        }
+
+        // =========================================================
+        // REKAP HARIAN, SHIFT JAM & BULANAN
+        // =========================================================
+        function openRecapModal() {
+            if (!isAdminLoggedIn) return;
+            selectedRecapMonth = selectedDate.slice(0, 7);
+            const monthInput = document.getElementById('recapMonthInput');
+            if (monthInput) monthInput.value = selectedRecapMonth;
+
+            renderRecapModalContent();
+            const modal = document.getElementById('recapModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeRecapModal() {
+            const modal = document.getElementById('recapModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setRecapPeriodMode(mode) {
+            recapPeriodMode = mode === 'monthly' ? 'monthly' : 'daily';
+
+            const btnDaily = document.getElementById('btnRecapPeriodDaily');
+            const btnMonthly = document.getElementById('btnRecapPeriodMonthly');
+            const dailyFilterBox = document.getElementById('recapDailyFilterBox');
+            const monthlyFilterBox = document.getElementById('recapMonthlyFilterBox');
+            const monthlyBreakdown = document.getElementById('recapMonthlyDailyBreakdownSection');
+
+            if (recapPeriodMode === 'monthly') {
+                btnMonthly.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition';
+                btnDaily.className = 'px-3 py-1 rounded-lg text-xs font-bold text-blue-200 hover:text-white transition';
+                dailyFilterBox.classList.add('hidden');
+                monthlyFilterBox.classList.remove('hidden');
+                monthlyBreakdown.classList.remove('hidden');
+            } else {
+                btnDaily.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition';
+                btnMonthly.className = 'px-3 py-1 rounded-lg text-xs font-bold text-blue-200 hover:text-white transition';
+                dailyFilterBox.classList.remove('hidden');
+                monthlyFilterBox.classList.add('hidden');
+                monthlyBreakdown.classList.add('hidden');
+            }
+
+            renderRecapModalContent();
+        }
+
+        function setRecapFilterMode(mode) {
+            recapFilterMode = mode === 'range' ? 'range' : 'all';
+            const btnFull = document.getElementById('btnFilterFullDay');
+            const btnRange = document.getElementById('btnFilterRange');
+            const rangeBox = document.getElementById('recapTimeRangeBox');
+
+            if (recapFilterMode === 'range') {
+                btnRange.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition';
+                btnFull.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition';
+                rangeBox.classList.remove('hidden');
+            } else {
+                btnFull.className = 'px-3 py-1 rounded-lg text-xs font-bold bg-brand-600 text-white shadow-xs transition';
+                btnRange.className = 'px-3 py-1 rounded-lg text-xs font-bold text-slate-600 hover:text-navy-900 transition';
+                rangeBox.classList.add('hidden');
+            }
+            renderRecapModalContent();
+        }
+
+        function handleRecapMonthChange(ymValue) {
+            if (!ymValue) return;
+            selectedRecapMonth = ymValue;
+            renderRecapModalContent();
+        }
+
+        function isTimeInShiftRange(timeStr, startStr, endStr) {
+            if (!timeStr || !timeStr.includes(':')) return true;
+            const toMin = (str) => {
+                const [h, m] = str.split(':').map(Number);
+                return (h || 0) * 60 + (m || 0);
+            };
+            const t = toMin(timeStr);
+            const s = toMin(startStr);
+            const e = toMin(endStr);
+            if (s <= e) {
+                return t >= s && t <= e;
+            } else {
+                // Mendukung shift malam lewat tengah malam (misal 18:00 - 02:00)
+                return t >= s || t <= e;
+            }
+        }
+
+        function jumpToDailyDateFromMonthly(dateKey) {
+            selectedDate = dateKey;
+            localStorage.setItem(STORAGE_DATE_KEY, selectedDate);
+            if (activeDateInput) activeDateInput.value = selectedDate;
+            setRecapPeriodMode('daily');
+        }
+
+        function getFilteredRecapTransactions() {
+            if (recapPeriodMode === 'monthly') {
+                const allMonthly = [];
+                Object.keys(recapLogs)
+                    .filter(k => k.startsWith(selectedRecapMonth))
+                    .sort((a, b) => b.localeCompare(a))
+                    .forEach(dateKey => {
+                        (recapLogs[dateKey] || []).forEach(tx => {
+                            allMonthly.push({ ...tx, _dateKey: dateKey });
+                        });
+                    });
+                return allMonthly;
+            }
+
+            const list = recapLogs[selectedDate] || [];
+            if (recapFilterMode === 'all') return list;
+
+            const startVal = document.getElementById('recapStartTime')?.value || '00:00';
+            const endVal = document.getElementById('recapEndTime')?.value || '23:59';
+            return list.filter(tx => isTimeInShiftRange(tx.startedAtTime, startVal, endVal));
+        }
+
+        function renderRecapModalContent() {
+            const titleEl = document.getElementById('recapModalTitle');
+            const dateLabelEl = document.getElementById('recapDateLabel');
+            const revLabelEl = document.getElementById('recapRevenueCardLabel');
+
+            if (recapPeriodMode === 'monthly') {
+                titleEl.textContent = 'Rekap Penyewaan Bulanan';
+                dateLabelEl.textContent = `Bulan: ${formatReadableMonth(selectedRecapMonth)}`;
+                revLabelEl.textContent = 'Omzet 1 Bulan';
+            } else {
+                titleEl.textContent = 'Rekap Penyewaan Harian';
+                if (recapFilterMode === 'range') {
+                    const s = document.getElementById('recapStartTime')?.value || '08:00';
+                    const e = document.getElementById('recapEndTime')?.value || '17:00';
+                    dateLabelEl.textContent = `Tanggal: ${formatReadableDate(selectedDate)} • Shift ${s} - ${e}`;
+                } else {
+                    dateLabelEl.textContent = `Tanggal: ${formatReadableDate(selectedDate)} (1 Hari Penuh)`;
+                }
+                revLabelEl.textContent = 'Total Pendapatan';
+            }
+
+            const txs = getFilteredRecapTransactions();
+            const totalRev = txs.reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+            const totalDur = txs.reduce((sum, t) => sum + (Number(t.durationSeconds) || 0), 0);
+
+            document.getElementById('recapTotalRevenue').textContent = formatRupiah(totalRev);
+            document.getElementById('recapTotalTx').textContent = `${txs.length} Sesi`;
+            document.getElementById('recapTotalDuration').textContent = formatTimeHMS(totalDur);
+
+            // Rincian Per Tanggal jika Mode Bulanan
+            if (recapPeriodMode === 'monthly') {
+                const dailyListEl = document.getElementById('recapMonthlyDailyList');
+                const byDate = {};
+                txs.forEach(t => {
+                    const dk = t._dateKey || selectedDate;
+                    if (!byDate[dk]) byDate[dk] = { rev: 0, count: 0 };
+                    byDate[dk].rev += Number(t.price) || 0;
+                    byDate[dk].count += 1;
+                });
+                const dateKeys = Object.keys(byDate).sort((a, b) => b.localeCompare(a));
+                if (dateKeys.length === 0) {
+                    dailyListEl.innerHTML = `<p class="text-xs text-slate-400 italic">Belum ada transaksi pada bulan ini.</p>`;
+                } else {
+                    dailyListEl.innerHTML = dateKeys.map(dk => `
+                        <button type="button" onclick="jumpToDailyDateFromMonthly('${dk}')"
+                            class="w-full bg-slate-50 hover:bg-brand-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between text-left transition">
+                            <div>
+                                <span class="font-bold text-xs text-navy-900">${formatReadableDate(dk)}</span>
+                                <span class="text-[11px] text-slate-500 ml-2">(${byDate[dk].count} sesi)</span>
+                            </div>
+                            <span class="font-mono font-extrabold text-xs text-brand-700">${formatRupiah(byDate[dk].rev)} &rarr;</span>
+                        </button>
+                    `).join('');
+                }
+            }
+
+            // Rekap Per Unit
+            const perUnitMap = {};
+            txs.forEach(t => {
+                const key = t.unitName || 'Unit';
+                if (!perUnitMap[key]) perUnitMap[key] = { rev: 0, count: 0, dur: 0 };
+                perUnitMap[key].rev += Number(t.price) || 0;
+                perUnitMap[key].count += 1;
+                perUnitMap[key].dur += Number(t.durationSeconds) || 0;
+            });
+
+            const perUnitEl = document.getElementById('recapPerUnitList');
+            const unitKeys = Object.keys(perUnitMap);
+            if (unitKeys.length === 0) {
+                perUnitEl.innerHTML = `<p class="text-xs text-slate-400 col-span-full italic">Belum ada data rekap unit.</p>`;
+            } else {
+                perUnitEl.innerHTML = unitKeys.map(uName => `
+                    <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-3 flex items-center justify-between">
+                        <div>
+                            <p class="font-bold text-xs text-navy-900">${escapeHtml(uName)}</p>
+                            <p class="text-[11px] text-slate-500">${perUnitMap[uName].count} sesi • ${formatTimeHMS(perUnitMap[uName].dur)}</p>
+                        </div>
+                        <span class="font-mono font-extrabold text-xs text-brand-700">${formatRupiah(perUnitMap[uName].rev)}</span>
+                    </div>
+                `).join('');
+            }
+
+            // Riwayat Transaksi
+            const historyEl = document.getElementById('recapHistoryList');
+            if (txs.length === 0) {
+                historyEl.innerHTML = `<p class="text-xs text-slate-400 italic py-3 text-center">Belum ada transaksi tercatat pada periode ini.</p>`;
+            } else {
+                historyEl.innerHTML = txs.map(t => `
+                    <div class="bg-white border border-slate-200/80 rounded-xl px-3.5 py-2.5 flex items-center justify-between gap-2 text-xs">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                <span class="font-bold text-navy-900">${escapeHtml(t.unitName)}</span>
+                                <span class="px-1.5 py-0.5 rounded bg-blue-50 text-brand-700 font-mono text-[10px] font-bold">
+                                    Mulai ${escapeHtml(t.startedAtTime || '--:--')}
+                                </span>
+                                ${t._dateKey ? `<span class="text-[10px] text-slate-400">(${formatReadableDate(t._dateKey)})</span>` : ''}
+                            </div>
+                            <p class="text-[11px] text-slate-500 truncate mt-0.5">${escapeHtml(t.unitType || '')} • Durasi: ${formatTimeHMS(t.durationSeconds)}</p>
+                        </div>
+                        <span class="font-mono font-extrabold text-navy-900 shrink-0">${formatRupiah(t.price)}</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        function exportRecapText() {
+            const txs = getFilteredRecapTransactions();
+            const totalRev = txs.reduce((sum, t) => sum + (Number(t.price) || 0), 0);
+            const totalDur = txs.reduce((sum, t) => sum + (Number(t.durationSeconds) || 0), 0);
+
+            const headerPeriod = recapPeriodMode === 'monthly'
+                ? `Bulan: ${formatReadableMonth(selectedRecapMonth)}`
+                : (recapFilterMode === 'range'
+                    ? `Tanggal: ${formatReadableDate(selectedDate)} (Shift ${document.getElementById('recapStartTime')?.value} - ${document.getElementById('recapEndTime')?.value})`
+                    : `Tanggal: ${formatReadableDate(selectedDate)} (1 Hari Penuh)`);
+
+            const lines = [
+                `*LAPORAN SKAWAN PLAYSTATION*`,
+                headerPeriod,
+                `Total Omzet: ${formatRupiah(totalRev)}`,
+                `Total Sesi: ${txs.length} sesi (${formatTimeHMS(totalDur)})`,
+                `-------------------------`,
+                ...txs.map((t, i) => `${i + 1}. [${t.startedAtTime || '--:--'}] ${t.unitName} (${formatTimeHMS(t.durationSeconds)}) - ${formatRupiah(t.price)}`)
+            ];
+
+            const textToCopy = lines.join('\n');
+            const tempArea = document.createElement('textarea');
+            tempArea.value = textToCopy;
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempArea);
+
+            showToast('Laporan Disalin', 'Ringkasan rekap berhasil disalin ke clipboard.', 'info');
+        }
+
+        // =========================================================
+        // GUIDE TOGGLE, DRAWER & SEED DEMO UNITS
+        // =========================================================
+        function applyGuideVisibility(isCollapsed) {
+            const grid = document.getElementById('guideContentGrid');
+            const btnText = document.getElementById('toggleGuideBtnText');
+            const chevron = document.getElementById('toggleGuideChevron');
+            if (!grid) return;
+
+            if (isCollapsed) {
+                grid.classList.add('hidden');
+                if (btnText) btnText.textContent = 'Tampilkan';
+                if (chevron) chevron.classList.add('-rotate-90');
+            } else {
+                grid.classList.remove('hidden');
+                if (btnText) btnText.textContent = 'Sembunyikan';
+                if (chevron) chevron.classList.remove('-rotate-90');
+            }
+        }
+
+        function toggleGuideSection() {
+            const grid = document.getElementById('guideContentGrid');
+            if (!grid) return;
+            const willCollapse = !grid.classList.contains('hidden');
+            localStorage.setItem(STORAGE_GUIDE_COLLAPSED_KEY, String(willCollapse));
+            applyGuideVisibility(willCollapse);
+        }
+
+        function toggleDrawer() {
+            const drawer = document.getElementById('menuDrawer');
+            if (!drawer) return;
+            if (drawer.classList.contains('hidden')) {
+                drawer.classList.remove('hidden');
+                drawer.classList.add('flex');
+            } else {
+                drawer.classList.add('hidden');
+                drawer.classList.remove('flex');
+            }
+        }
+
+        function seedDemoUnits(silent = false) {
+            const demos = [
+                { id: 'unit-demo-1', name: 'PS5 Room 1', type: 'PS5 — VIP', price: 10000, hourlyRate: 10000, status: 'idle', totalDurationSec: 3600, remainingSec: 0, startedAt: null, endTime: null, warned5Min: false, warned2Min: false, warned1Min: false, recorded: false, isResumedSavedTime: false, savedPlayerName: '' },
+                { id: 'unit-demo-2', name: 'PS5 Room 2', type: 'PS5 — Reguler', price: 8000, hourlyRate: 8000, status: 'idle', totalDurationSec: 3600, remainingSec: 0, startedAt: null, endTime: null, warned5Min: false, warned2Min: false, warned1Min: false, recorded: false, isResumedSavedTime: false, savedPlayerName: '' },
+                { id: 'unit-demo-3', name: 'PS4 Pro 01', type: 'PS4 Pro', price: 5000, hourlyRate: 5000, status: 'idle', totalDurationSec: 3600, remainingSec: 0, startedAt: null, endTime: null, warned5Min: false, warned2Min: false, warned1Min: false, recorded: false, isResumedSavedTime: false, savedPlayerName: '' }
+            ];
+            units = demos;
+            saveState(true);
+            renderUnits(true);
+            if (!silent) showToast('Unit Default Dimuat', '3 unit contoh berhasil ditambahkan.', 'info');
+        }
+
+        // =========================================================
+        // WINDOW INITIALIZATION
+        // =========================================================
+        window.onload = function () {
+            if (activeDateInput) {
+                activeDateInput.value = selectedDate;
+                activeDateInput.addEventListener('change', (e) => {
+                    selectedDate = e.target.value || todayISO;
+                    localStorage.setItem(STORAGE_DATE_KEY, selectedDate);
+                    if (currentViewMode === 'iso') renderIsoArena(false);
+                });
+            }
+
+            updateNotifButtonUI();
+            updateSavedTimesBadge();
+            applyGuideVisibility(localStorage.getItem(STORAGE_GUIDE_COLLAPSED_KEY) === 'true');
+            applyRoleUI();
+            initFirebaseConnection();
+
+            // Tutup modal atau drawer saat menekan tombol Escape
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') {
+                    closeTimerModal();
+                    closeRecapModal();
+                    closeConfirmModal();
+                    closeFirebaseConfigModal();
+                    closeSaveTimeModal();
+                    closeResumeSavedModal();
+                    closeAdminLoginModal();
+                    const drawer = document.getElementById('menuDrawer');
+                    if (drawer && !drawer.classList.contains('hidden')) {
+                        toggleDrawer();
+                    }
+                }
+            });
+
+            setInterval(tickTimers, 1000);
+            setInterval(triggerRandomArenaBanter, 5500);
+        };
+    </script>
+</body>
+</html>
