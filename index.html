@@ -196,6 +196,168 @@
             border: 1px solid rgba(255, 255, 255, 0.14);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
         }
+
+        /* RESPONSIVE LAYOUT PATCH — menjaga seluruh fitur, hanya merapikan layar kecil */
+        *, *::before, *::after { box-sizing: border-box; }
+        html, body { width: 100%; max-width: 100%; overflow-x: hidden; }
+        img, svg, video, canvas { max-width: 100%; }
+        button, input, select, textarea { min-width: 0; }
+
+        @media (max-width: 640px) {
+            body { font-size: 14px; }
+            #main-container { width: 100%; }
+            body > div.max-w-5xl { padding: 12px 10px 24px; }
+
+            /* Header: brand di atas, tombol aksi turun ke baris berikutnya */
+            body > div.max-w-5xl > header {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-start;
+                gap: 12px;
+                padding: 14px;
+                margin-bottom: 14px;
+                border-radius: 20px;
+            }
+            body > div.max-w-5xl > header > div:first-child {
+                width: 100%;
+                min-width: 0;
+            }
+            body > div.max-w-5xl > header > div:last-child {
+                width: 100%;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: center;
+                justify-content: flex-start;
+                gap: 7px;
+            }
+            #staffViewToggleGroup { flex: 1 1 100%; justify-content: stretch; }
+            #staffViewToggleGroup button { flex: 1 1 0; justify-content: center; min-height: 40px; }
+            #staffBookingBtn, #staffRecapBtn, #headerLoginStaffBtn,
+            #headerLogoutStaffBtn, #staffDrawerBtn {
+                min-height: 40px;
+                justify-content: center;
+                padding: 9px 11px;
+            }
+
+            /* Workspace tidak memakan lebar layar */
+            body > div.max-w-5xl > div.bg-white\/80 {
+                padding: 12px;
+                border-radius: 22px;
+                gap: 14px;
+            }
+            #customerDashboardSection > div:first-child {
+                align-items: flex-start;
+                flex-direction: column;
+                gap: 12px;
+                padding: 14px;
+            }
+            #customerDashboardSection > div:first-child > div:last-child {
+                width: 100%;
+                display: flex;
+                flex-wrap: wrap;
+                align-items: stretch;
+                gap: 8px;
+            }
+            #customerDashboardSection > div:first-child > div:last-child > div {
+                flex: 1 1 auto;
+                justify-content: center;
+            }
+            #customerDashboardSection > div:first-child button { flex: 1 1 100%; justify-content: center; }
+
+            /* Bar tanggal dan tombol staff: tanggal sendiri, tombol dalam grid */
+            #staffDateBarSection {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 10px;
+                padding: 12px;
+            }
+            #staffDateBarSection > div:first-child { width: 100%; }
+            #activeDateInput { flex: 1 1 auto; width: 100%; max-width: 190px; }
+            #staffDateBarSection > div:last-child {
+                width: 100%;
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 7px;
+            }
+            #staffDateBarSection > div:last-child button {
+                width: 100%;
+                min-height: 40px;
+                padding: 8px 7px;
+                justify-content: center;
+                text-align: center;
+                white-space: normal;
+                line-height: 1.25;
+            }
+
+            #adminExclusiveBar { align-items: stretch; padding: 12px; }
+            #adminExclusiveBar > div:last-child { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            #adminExclusiveBar > div:last-child button { justify-content: center; min-height: 40px; }
+            #adminAddUnitSection { padding: 12px; }
+            #adminAddUnitSection > div:first-child { align-items: flex-start; flex-direction: column; gap: 8px; }
+            #firebaseSyncBadge { max-width: 100%; }
+
+            /* Kartu unit: semua kolom ditumpuk, tidak saling menekan */
+            #unitsContainer { gap: 10px; }
+            #unitsContainer > div {
+                padding: 14px;
+                border-radius: 18px;
+                min-width: 0;
+            }
+            #unitsContainer > div > div {
+                display: flex;
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+            #unitsContainer > div > div > div { width: 100%; min-width: 0; }
+            #unitsContainer > div > div > div:nth-child(2) {
+                align-items: flex-start;
+                border: 0;
+                border-top: 1px solid rgba(148,163,184,.2);
+                border-bottom: 1px solid rgba(148,163,184,.2);
+                padding: 10px 0;
+            }
+            #unitsContainer [id^="timer-"] { font-size: clamp(22px, 7vw, 28px); }
+            #unitsContainer > div > div > div:last-child {
+                display: flex;
+                flex-wrap: wrap;
+                align-items: flex-end;
+                justify-content: space-between;
+                gap: 8px;
+            }
+            #unitsContainer > div > div > div:last-child > div { flex: 1 1 100%; min-width: 0; }
+            #unitsContainer > div > div > div:last-child > div > div {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 7px;
+            }
+            #unitsContainer button { min-height: 38px; }
+
+            /* Arena 2.5D dan seluruh dialog tetap berada di dalam viewport */
+            .iso-arena-bg { padding: 12px; border-radius: 20px; }
+            #isoArenaSection .relative.z-10 > div:first-child { align-items: flex-start; flex-direction: column; }
+            #isoArenaSection .relative.z-10 > div:first-child > div:last-child { width: 100%; justify-content: space-between; text-align: left; }
+            #isoStationsGrid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            [id$="Modal"] { padding: 10px !important; }
+            [id$="Modal"] > div {
+                width: 100%;
+                max-width: 100%;
+                max-height: calc(100dvh - 20px);
+                overflow-y: auto;
+                padding: 16px;
+                border-radius: 20px;
+            }
+            [id$="Modal"] .grid.grid-cols-2 { grid-template-columns: minmax(0, 1fr); }
+            #toastContainer { width: calc(100% - 24px); bottom: 14px; }
+        }
+
+        @media (max-width: 380px) {
+            body > div.max-w-5xl { padding-left: 8px; padding-right: 8px; }
+            #staffDateBarSection > div:last-child { grid-template-columns: minmax(0, 1fr); }
+            #staffViewToggleGroup button { padding-left: 7px; padding-right: 7px; }
+            #headerLoginStaffBtn, #headerLogoutStaffBtn { flex: 1 1 auto; }
+        }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
