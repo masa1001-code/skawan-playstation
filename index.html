@@ -419,24 +419,9 @@
             #headerLoginStaffBtn, #headerLogoutStaffBtn { flex: 1 1 auto; }
         }
 
-        /* Splash screen memakai logo PlayStation PNG asli */
-        #appSplashScreen { position:fixed; inset:0; z-index:99999; display:flex; align-items:center; justify-content:center; background:#fff; opacity:1; visibility:visible; transition:opacity .35s ease, visibility .35s ease; }
-        #appSplashScreen.is-hidden { opacity:0; visibility:hidden; pointer-events:none; }
-        #appSplashScreen .ps-mark { display:block; width:clamp(150px, 34vw, 220px); height:auto; object-fit:contain; animation:ps-logo-spin 4s linear infinite; transform-origin:50% 50%; }
-        @keyframes ps-logo-spin { from { transform:rotate(0deg); } to { transform:rotate(360deg); } }
-        @media (prefers-reduced-motion:reduce) { #appSplashScreen .ps-mark { animation:none; } }
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
-    <!-- Splash PlayStation: gunakan logo PNG resmi dari URL yang diberikan -->
-    <div id="appSplashScreen" role="status" aria-label="Memuat aplikasi Skawan Playstation">
-        <img class="ps-mark"
-             src="https://cdn-icons-png.flaticon.com/512/1/1443.png"
-             alt="Logo PlayStation"
-             width="512" height="512"
-             decoding="async" fetchpriority="high">
-    </div>
-
     <!-- MAIN CONTAINER -->
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
 
@@ -4598,13 +4583,6 @@
         // =========================================================
         // INITIALIZATION
         // =========================================================
-        function hideAppSplashScreen() {
-            const splash = document.getElementById('appSplashScreen');
-            if (splash) { splash.classList.add('is-hidden'); setTimeout(() => splash.remove(), 420); }
-        }
-        window.addEventListener('load', () => setTimeout(hideAppSplashScreen, 900), { once:true });
-        setTimeout(hideAppSplashScreen, 8000);
-
         function initApp() {
             if (activeDateInput) {
                 activeDateInput.value = selectedDate;
@@ -4637,8 +4615,6 @@
             renderPromoBanner();
             applyAppIcon(systemSettings.appIconBase64 || '');
             initFirebaseConnection();
-            setTimeout(hideAppSplashScreen, 500);
-
             setInterval(tickTimers, 1000);
             setInterval(triggerRandomArenaBanter, 10000);
             setInterval(() => {
