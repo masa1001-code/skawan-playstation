@@ -3,31 +3,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <meta name="theme-color" content="#FFFFFF">
+    <meta name="theme-color" content="#0B1736">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Skawan Playstation — Rental Management Dashboard</title>
     <link rel="manifest" href="app-manifest.json" id="pwaManifestLink">
-    <script>
-      // Manifest PWA: gunakan ikon PlayStation yang sama dengan splash web, bukan ikon branding Skawan lama.
-      (function () {
-        const psIcon = 'https://cdn-icons-png.flaticon.com/512/1/1443.png';
-        const manifest = {
-          name: 'Skawan Playstation', short_name: 'Skawan PS', start_url: './', scope: './',
-          display: 'standalone', background_color: '#FFFFFF', theme_color: '#FFFFFF',
-          icons: [{ src: psIcon, sizes: '512x512', type: 'image/png', purpose: 'any' }]
-        };
-        const link = document.getElementById('pwaManifestLink');
-        if (link) {
-          const blob = new Blob([JSON.stringify(manifest)], { type: 'application/manifest+json' });
-          window._skawanManifestUrl = URL.createObjectURL(blob);
-          link.href = window._skawanManifestUrl;
-        }
-      })();
-    </script>
     <link rel="icon" type="image/png" href="app-icon-192.png" id="dynamicFavicon">
-    <link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/1/1443.png" id="appleTouchIcon">
+    <link rel="apple-touch-icon" href="app-icon-192.png" id="appleTouchIcon">
 
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -3119,8 +3102,15 @@
             if (image) { image.src = src; image.classList.remove('hidden'); }
             if (fallback) fallback.classList.add('hidden');
             if (favicon) favicon.href = src;
-            // Jangan ubah ikon PWA/Apple Touch Icon dari pengaturan branding dashboard.
-            // Ikon instalasi dipatok ke logo PlayStation agar splash sistem tidak menampilkan logo Skawan lama.
+            if (appleIcon) appleIcon.href = src;
+            // Manifest dinamis membantu browser membaca ikon terbaru saat proses install berikutnya.
+            const manifestLink = document.getElementById('pwaManifestLink');
+            if (manifestLink && dataUrl) {
+                const manifest = {name:'Skawan Playstation',short_name:'Skawan PS',start_url:'./',display:'standalone',background_color:'#EEF2F9',theme_color:'#0B1736',icons:[{src:dataUrl,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+                const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+                if (window._skawanManifestUrl) URL.revokeObjectURL(window._skawanManifestUrl);
+                window._skawanManifestUrl = URL.createObjectURL(blob); manifestLink.href = window._skawanManifestUrl;
+            } else if (manifestLink) manifestLink.href = 'app-manifest.json';
         }
         window.addEventListener('beforeinstallprompt', event => {
             event.preventDefault(); deferredInstallPrompt = event;
