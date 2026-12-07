@@ -337,11 +337,68 @@
             }
             #unitsContainer button { min-height: 38px; }
 
-            /* Arena 2.5D dan seluruh dialog tetap berada di dalam viewport */
-            .iso-arena-bg { padding: 12px; border-radius: 20px; }
+            /* Arena 2.5D: dua booth sejajar di HP dengan ukuran lebih ringkas */
+            .iso-arena-bg { padding: 10px; border-radius: 20px; }
             #isoArenaSection .relative.z-10 > div:first-child { align-items: flex-start; flex-direction: column; }
             #isoArenaSection .relative.z-10 > div:first-child > div:last-child { width: 100%; justify-content: space-between; text-align: left; }
-            #isoStationsGrid { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+            #isoStationsGrid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 9px;
+                padding-top: 8px;
+            }
+            #isoStationsGrid > div {
+                min-width: 0;
+                padding: 8px;
+                border-radius: 16px;
+            }
+            #isoStationsGrid .iso-pill-badge {
+                max-width: 100%;
+                padding: 4px 6px;
+                gap: 4px;
+                flex-wrap: wrap;
+                justify-content: center;
+            }
+            #isoStationsGrid .iso-pill-badge > span:first-child {
+                min-width: 0;
+                max-width: 100%;
+                overflow-wrap: anywhere;
+                text-align: center;
+                font-size: 10px;
+            }
+            #isoStationsGrid .iso-pill-badge > span:last-child {
+                font-size: 8px;
+                padding: 3px 5px;
+            }
+            #isoStationsGrid > div > .relative.h-44 {
+                height: 112px;
+                margin-top: 2px;
+                margin-bottom: 2px;
+            }
+            #isoStationsGrid > div > .relative.h-44 svg {
+                max-width: 160px;
+            }
+            #isoStationsGrid > div > .bg-navy-950\/85 {
+                padding: 6px;
+                gap: 4px;
+                align-items: center;
+                flex-wrap: wrap;
+            }
+            #isoStationsGrid > div > .bg-navy-950\/85 > div:first-child {
+                min-width: 0;
+                width: 100%;
+                text-align: center;
+            }
+            #isoStationsGrid [id^="iso-timer-"] { font-size: 13px; }
+            #isoStationsGrid > div > .bg-navy-950\/85 > div:last-child {
+                width: 100%;
+                justify-content: center;
+                gap: 4px;
+            }
+            #isoStationsGrid button {
+                font-size: 9px;
+                padding: 4px 6px;
+                line-height: 1.2;
+            }
             [id$="Modal"] { padding: 10px !important; }
             [id$="Modal"] > div {
                 width: 100%;
@@ -2993,10 +3050,13 @@
             reader.onload = ev => {
                 const img = new Image();
                 img.onload = () => {
-                    const canvas = document.createElement('canvas'); canvas.width = 192; canvas.height = 192;
+                    // Simpan ikon pada resolusi 512x512 agar splash screen/PWA tidak pecah.
+                    const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 512;
                     const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = true;
+                    ctx.imageSmoothingQuality = 'high';
                     const side = Math.min(img.width, img.height), sx = (img.width-side)/2, sy = (img.height-side)/2;
-                    ctx.drawImage(img, sx, sy, side, side, 0, 0, 192, 192);
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, 512, 512);
                     pendingAppIconDataUrl = canvas.toDataURL('image/png');
                     document.getElementById('appIconPreview').src = pendingAppIconDataUrl;
                 };
@@ -3031,7 +3091,7 @@
             // Manifest dinamis membantu browser membaca ikon terbaru saat proses install berikutnya.
             const manifestLink = document.getElementById('pwaManifestLink');
             if (manifestLink && dataUrl) {
-                const manifest = {name:'Skawan Playstation',short_name:'Skawan PS',start_url:'./',display:'standalone',background_color:'#EEF2F9',theme_color:'#0B1736',icons:[{src:dataUrl,sizes:'192x192',type:'image/png',purpose:'any'},{src:dataUrl,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+                const manifest = {name:'Skawan Playstation',short_name:'Skawan PS',start_url:'./',display:'standalone',background_color:'#EEF2F9',theme_color:'#0B1736',icons:[{src:dataUrl,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
                 const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
                 if (window._skawanManifestUrl) URL.revokeObjectURL(window._skawanManifestUrl);
                 window._skawanManifestUrl = URL.createObjectURL(blob); manifestLink.href = window._skawanManifestUrl;
