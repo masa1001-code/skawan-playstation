@@ -418,10 +418,10 @@
             #staffViewToggleGroup button { padding-left: 7px; padding-right: 7px; }
             #headerLoginStaffBtn, #headerLogoutStaffBtn { flex: 1 1 auto; }
         }
-
     </style>
 </head>
 <body class="text-slate-800 antialiased selection:bg-brand-600 selection:text-white">
+
     <!-- MAIN CONTAINER -->
     <div class="max-w-5xl mx-auto px-3 sm:px-6 py-4 sm:py-8">
 
@@ -4614,7 +4614,8 @@
             updateNotifButtonUI();
             renderPromoBanner();
             applyAppIcon(systemSettings.appIconBase64 || '');
-            initFirebaseConnection();
+        initFirebaseConnection();
+
             setInterval(tickTimers, 1000);
             setInterval(triggerRandomArenaBanter, 10000);
             setInterval(() => {
