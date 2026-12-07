@@ -8,6 +8,9 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <title>Skawan Playstation — Rental Management Dashboard</title>
+    <link rel="manifest" href="app-manifest.json" id="pwaManifestLink">
+    <link rel="icon" type="image/png" href="app-icon-192.png" id="dynamicFavicon">
+    <link rel="apple-touch-icon" href="app-icon-192.png" id="appleTouchIcon">
 
     <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -368,8 +371,9 @@
         <!-- 1. TOP NAVBAR BENTO CARD -->
         <header class="bg-navy-900 text-white rounded-2xl sm:rounded-3xl px-4 sm:px-6 py-3.5 sm:py-4 shadow-bento-lg flex items-center justify-between gap-2 mb-5">
             <div class="flex items-center gap-3 min-w-0">
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0">
-                    <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center shrink-0 overflow-hidden">
+                    <img id="brandIconImage" src="" alt="Ikon Skawan Playstation" class="hidden w-full h-full object-cover">
+                    <svg id="brandIconFallback" class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
                         <path d="M9.5 4.2v15.6l3.2 1.1V6.8c0-.7.3-1.1.8-.9.6.2.7.8.7 1.5v5.8c2.2 1.1 3.9 0 3.9-3.1 0-3.2-1.1-4.6-4.4-5.7-1.1-.4-2.8-.9-4.2-.2zM8.3 16.5l-4.5 1.6c-1.3.5-1.5 1.2-.4 1.6 1.1.4 3 .3 4.3-.2l.6-.2v-2.8zm11.8-.8c-1.2-.4-3.1-.5-4.5-.1l-1.9.7v2.4l3.6-1.3c.7-.3 1.5-.2 1.9 0 .4.2.2.6-.5.8l-5 1.8v2.3l6.8-2.5c1.5-.5 1.8-1.4.8-2.1-.3-.2-.7-.4-1.2-.6z"/>
                     </svg>
                 </div>
@@ -423,6 +427,11 @@
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/>
                     </svg>
                     <span class="hidden sm:inline">Rekap</span>
+                </button>
+
+                <button id="installAppBtn" onclick="installSkawanApp()" title="Install aplikasi Skawan" class="flex items-center gap-1.5 bg-emerald-500/20 hover:bg-emerald-500/30 active:scale-95 transition-all text-emerald-100 text-xs font-bold px-2.5 sm:px-3 py-2 sm:py-2.5 rounded-xl border border-emerald-300/30">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="3"/><path stroke-linecap="round" d="M9 7h6M12 11v6m-3-3 3 3 3-3"/></svg>
+                    <span class="hidden sm:inline">Install App</span>
                 </button>
 
                 <!-- Tombol Login Staff (Tampil saat Mode Pelanggan) -->
@@ -538,6 +547,9 @@
                 </div>
 
                 <div class="flex items-center gap-2 flex-wrap">
+                    <button onclick="openAppIconModal()" class="px-3 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition">
+                        <span>🟣 Ikon Web / App</span>
+                    </button>
                     <label class="px-3 py-2 rounded-xl bg-fuchsia-600 hover:bg-fuchsia-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-xs transition cursor-pointer">
                         <span>🖼️ Upload Banner</span>
                         <input id="promoBannerFileInput" type="file" accept="image/*" class="hidden" onchange="handlePromoBannerSelected(event)">
@@ -1424,6 +1436,30 @@
         </div>
     </div>
 
+    <!-- MODAL: PENGELOLAAN IKON WEBSITE / APLIKASI (KHUSUS ADMIN) -->
+    <div id="appIconModal" class="fixed inset-0 bg-navy-950/70 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <div><h3 class="text-lg font-extrabold text-navy-900">Ikon Website / Aplikasi</h3><p class="text-xs text-slate-500">Atur ikon yang tampil di halaman Skawan.</p></div>
+                <button onclick="closeAppIconModal()" class="p-2 rounded-xl bg-slate-100 text-slate-600" aria-label="Tutup">✕</button>
+            </div>
+            <div class="flex flex-col items-center gap-3">
+                <div class="w-28 h-28 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-center overflow-hidden shadow-inner">
+                    <img id="appIconPreview" src="app-icon-192.png" alt="Preview ikon aplikasi" class="w-full h-full object-cover">
+                </div>
+                <label class="w-full text-xs font-bold text-slate-700">Pilih ikon (PNG / JPG / WEBP)
+                    <input id="appIconFileInput" type="file" accept="image/png,image/jpeg,image/webp" onchange="handleAppIconSelected(event)" class="block w-full mt-2 text-xs text-slate-600 file:mr-3 file:py-2 file:px-4 file:rounded-xl file:border-0 file:font-bold file:bg-brand-50 file:text-brand-700">
+                </label>
+                <p class="text-[11px] text-slate-400">Disarankan gambar persegi 512 × 512 px. Ikon halaman dan favicon akan langsung diperbarui.</p>
+            </div>
+            <div class="flex gap-2 mt-5">
+                <button onclick="deleteAppIcon()" class="flex-1 py-2.5 rounded-xl bg-red-50 text-red-600 hover:bg-red-100 text-sm font-bold">Hapus Ikon</button>
+                <button onclick="saveAppIcon()" class="flex-1 py-2.5 rounded-xl bg-brand-600 hover:bg-brand-700 text-white text-sm font-bold">Simpan Ikon</button>
+            </div>
+            <button onclick="closeAppIconModal()" class="w-full mt-2 py-2 rounded-xl bg-slate-100 text-slate-600 text-sm font-semibold">Tutup</button>
+        </div>
+    </div>
+
     <!-- CUSTOM CONFIRMATION MODAL -->
     <div id="confirmModal" class="fixed inset-0 bg-navy-950/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
         <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-100">
@@ -1646,6 +1682,7 @@
                 ],
                 qrImageBase64: '',
                 promoBannerBase64: '',
+                appIconBase64: '',
                 deleteAccessCode: generateRandomCode(6)
             };
         })();
@@ -1931,12 +1968,14 @@
                         cashiers: Array.isArray(val.cashiers) ? val.cashiers.filter(Boolean) : (val.cashiers ? Object.values(val.cashiers) : [{ id: 'kasir-1', name: 'Kasir 1', password: 'kasir123' }]),
                         qrImageBase64: val.qrImageBase64 || '',
                         promoBannerBase64: val.promoBannerBase64 || '',
+                        appIconBase64: val.appIconBase64 || '',
                         deleteAccessCode: val.deleteAccessCode || generateRandomCode(6)
                     };
                     localStorage.setItem(STORAGE_SYSTEM_SETTINGS_KEY, JSON.stringify(systemSettings));
                     applyRoleUI();
                     updateAdminCodeDisplay();
                     renderPromoBanner();
+                    applyAppIcon(systemSettings.appIconBase64 || '');
                     isApplyingRemoteUpdate = false;
                 } else {
                     firebaseDb.ref('skawan_ps/settings').set(systemSettings);
@@ -2928,6 +2967,97 @@
                 renderCashiersList();
                 showToast('Kasir Dihapus', `Akun ${c.name} telah dihapus.`, 'warning');
             });
+        }
+
+        // =========================================================
+        // IKON APLIKASI + INSTALL PWA
+        // =========================================================
+        let pendingAppIconDataUrl = '';
+        let deferredInstallPrompt = null;
+
+        function openAppIconModal() {
+            if (!isAdminRole()) { showToast('Akses Ditolak', 'Hanya Admin yang dapat mengubah ikon aplikasi.', 'warning'); return; }
+            pendingAppIconDataUrl = systemSettings.appIconBase64 || '';
+            document.getElementById('appIconPreview').src = pendingAppIconDataUrl || 'app-icon-192.png';
+            document.getElementById('appIconFileInput').value = '';
+            const modal = document.getElementById('appIconModal'); modal.classList.remove('hidden'); modal.classList.add('flex');
+        }
+        function closeAppIconModal() {
+            const modal = document.getElementById('appIconModal'); modal.classList.add('hidden'); modal.classList.remove('flex');
+        }
+        function handleAppIconSelected(e) {
+            const file = e.target.files && e.target.files[0]; if (!file) return;
+            if (!file.type.startsWith('image/')) { showToast('File Tidak Valid', 'Pilih file gambar.', 'warning'); return; }
+            if (file.size > 8 * 1024 * 1024) { showToast('File Terlalu Besar', 'Maksimal ukuran file 8 MB.', 'warning'); e.target.value=''; return; }
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const img = new Image();
+                img.onload = () => {
+                    const canvas = document.createElement('canvas'); canvas.width = 192; canvas.height = 192;
+                    const ctx = canvas.getContext('2d');
+                    const side = Math.min(img.width, img.height), sx = (img.width-side)/2, sy = (img.height-side)/2;
+                    ctx.drawImage(img, sx, sy, side, side, 0, 0, 192, 192);
+                    pendingAppIconDataUrl = canvas.toDataURL('image/png');
+                    document.getElementById('appIconPreview').src = pendingAppIconDataUrl;
+                };
+                img.onerror = () => showToast('Gagal Membaca Gambar', 'Coba gunakan file PNG atau JPG lain.', 'error');
+                img.src = ev.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+        function saveAppIcon() {
+            if (!pendingAppIconDataUrl) { showToast('Pilih Ikon', 'Pilih gambar ikon terlebih dahulu.', 'warning'); return; }
+            systemSettings.appIconBase64 = pendingAppIconDataUrl;
+            saveSystemSettingsToCloud(); applyAppIcon(pendingAppIconDataUrl); closeAppIconModal();
+            showToast('Ikon Disimpan', 'Ikon halaman dan favicon telah diperbarui.', 'success');
+        }
+        function deleteAppIcon() {
+            pendingAppIconDataUrl = ''; systemSettings.appIconBase64 = '';
+            saveSystemSettingsToCloud(); applyAppIcon('');
+            document.getElementById('appIconPreview').src = 'app-icon-192.png';
+            document.getElementById('appIconFileInput').value = '';
+            showToast('Ikon Dihapus', 'Ikon kembali ke logo default Skawan.', 'info');
+        }
+        function applyAppIcon(dataUrl) {
+            const image = document.getElementById('brandIconImage');
+            const fallback = document.getElementById('brandIconFallback');
+            const favicon = document.getElementById('dynamicFavicon');
+            const appleIcon = document.getElementById('appleTouchIcon');
+            const src = dataUrl || 'app-icon-192.png';
+            if (image) { image.src = src; image.classList.remove('hidden'); }
+            if (fallback) fallback.classList.add('hidden');
+            if (favicon) favicon.href = src;
+            if (appleIcon) appleIcon.href = src;
+            // Manifest dinamis membantu browser membaca ikon terbaru saat proses install berikutnya.
+            const manifestLink = document.getElementById('pwaManifestLink');
+            if (manifestLink && dataUrl) {
+                const manifest = {name:'Skawan Playstation',short_name:'Skawan PS',start_url:'./',display:'standalone',background_color:'#EEF2F9',theme_color:'#0B1736',icons:[{src:dataUrl,sizes:'192x192',type:'image/png',purpose:'any'},{src:dataUrl,sizes:'512x512',type:'image/png',purpose:'any maskable'}]};
+                const blob = new Blob([JSON.stringify(manifest)], {type:'application/manifest+json'});
+                if (window._skawanManifestUrl) URL.revokeObjectURL(window._skawanManifestUrl);
+                window._skawanManifestUrl = URL.createObjectURL(blob); manifestLink.href = window._skawanManifestUrl;
+            } else if (manifestLink) manifestLink.href = 'app-manifest.json';
+        }
+        window.addEventListener('beforeinstallprompt', event => {
+            event.preventDefault(); deferredInstallPrompt = event;
+            const btn = document.getElementById('installAppBtn'); if (btn) btn.classList.remove('hidden');
+        });
+        window.addEventListener('appinstalled', () => { deferredInstallPrompt = null; showToast('Aplikasi Terpasang', 'Skawan Playstation berhasil dipasang di perangkat.', 'success'); });
+        async function installSkawanApp() {
+            if (deferredInstallPrompt) {
+                deferredInstallPrompt.prompt(); const choice = await deferredInstallPrompt.userChoice;
+                if (choice && choice.outcome === 'accepted') deferredInstallPrompt = null;
+                return;
+            }
+            const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+            const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone;
+            if (isStandalone) { showToast('Sudah Terpasang', 'Skawan sudah berjalan sebagai aplikasi.', 'info'); return; }
+            const message = isIOS
+                ? 'Untuk memasang Skawan di iPhone/iPad:\n1. Buka halaman ini di Safari.\n2. Tekan tombol Share / Bagikan.\n3. Pilih “Add to Home Screen” / “Tambah ke Layar Utama”.'
+                : 'Jika tombol install belum muncul, buka menu browser (⋮), lalu pilih “Install app” atau “Tambahkan ke layar utama”. Pastikan website dibuka melalui HTTPS.';
+            alert(message);
+        }
+        if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
+            window.addEventListener('load', () => navigator.serviceWorker.register('./service-worker.js').catch(err => console.warn('PWA service worker:', err)));
         }
 
         function openAdminProfileModal() {
@@ -4423,6 +4553,7 @@
             renderUnits(true);
             updateNotifButtonUI();
             renderPromoBanner();
+            applyAppIcon(systemSettings.appIconBase64 || '');
         initFirebaseConnection();
 
             setInterval(tickTimers, 1000);
@@ -4446,6 +4577,7 @@
                 closeManageCashiersModal();
                 closeAdminProfileModal();
                 closeQrUploadModal();
+                closeAppIconModal();
                 closeTimerModal();
                 closeRecapModal();
                 closeSaveTimeModal();
